@@ -79,7 +79,7 @@ class LockService : Service() {
             stopSelf()
             return
         }
-        if (locking && now >= Store.lockEnd(this)) {
+        if (Store.lockEnd(this) in 1 until now) {
             LockActivity.finishLock(this)
             Toast.makeText(this, "锁机完成", Toast.LENGTH_SHORT).show()
             if (!planning && !hasRules) {
@@ -88,7 +88,6 @@ class LockService : Service() {
             }
         }
 
-        val now = System.currentTimeMillis()
         val ev = usm.queryEvents(now - 2500, now)
         var fg: String? = null
         val pausedMusic = mutableSetOf<String>()
