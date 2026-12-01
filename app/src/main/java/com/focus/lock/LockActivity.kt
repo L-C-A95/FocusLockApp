@@ -81,6 +81,8 @@ class LockActivity : Activity() {
     }
 
     private fun finishLock() {
+        val min = ((System.currentTimeMillis() - Store.lockStart(this)) / 60000).toInt()
+        if (min > 0) Store.recordSession(this, min)
         Store.setLock(this, 0)
         LockService.stop(this)
         Toast.makeText(this, "锁机完成，辛苦了", Toast.LENGTH_SHORT).show()

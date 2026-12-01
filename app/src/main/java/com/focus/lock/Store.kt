@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.Calendar
 
 data class Todo(
     val id: Long,
@@ -128,8 +129,56 @@ object Store {
     // ---------- 锁机状态 ----------
     fun lockEnd(c: Context): Long = pref(c).getLong(KEY_LOCK_END, 0)
 
+    fun lockStart(c: Context): Long = pref(c).getLong("lock_start", 0)
+
     fun setLock(c: Context, end: Long) {
-        pref(c).edit().putLong(KEY_LOCK_END, end).apply()
+        val e = pref(c).edit().putLong(KEY_LOCK_END, end)
+        if (end > System.currentTimeMillis() && lockEnd(c) <= System.currentTimeMillis()) {
+            e.putLong("lock_start", System.currentTimeMillis())
+        }
+        e.apply()
+    }
+
+    // ---------- 专注统计 ----------
+    fun recordSession(c: Context, minutes: Int) {
+        val arr = JSONArray(pref(c).getString("sessions", "[]") ?: "[]")
+        arr.put(JSONObject().apply {
+            put("end", System.currentTimeMillis())
+            put("min", minutes)
+        })
+        val trimmed = JSONArray()
+        val from = maxOf(0, arr.length() - 300)
+        for (i in from until arr.length()) trimmed.put(arr.get(i))
+        pref(c).edit().putString("sessions", trimmed.toString()).apply()
+    }
+
+    data class Stats(val todayMin: Int, val todayCnt: Int, val weekMin: Int, val weekCnt: Int)
+
+    fun stats(c: Context): Stats {
+        val arr = JSONArray(pref(c).getString("sessions", "[]") ?: "[]")
+        val cal = Calendar.getInstance()
+        fun dayStart(offsetDays: Int): Long {
+            val c2 = (cal.clone() as Calendar)
+            c2.add(Calendar.DAY_OF_YEAR, offsetDays)
+            c2.set(Calendar.HOUR_OF_DAY, 0)
+            c2.set(Calendar.MINUTE, 0)
+            c2.set(Calendar.SECOND, 0)
+            c2.set(Calendar.MILLISECOND, 0)
+            return c2.timeInMillis
+        }
+        val today0 = dayStart(0)
+        val week0 = dayStart(-6)
+        var tm = 0; var tc = 0; var wm = 0; var wc = 0
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val end = o.getLong("end")
+            val m = o.getInt("min")
+            if (end >= week0) {
+                wm += m; wc++
+                if (end >= today0) { tm += m; tc++ }
+            }
+        }
+        return Stats(tm, tc, wm, wc)
     }
 
     // ---------- 解锁密码（提前结束锁机用） ----------

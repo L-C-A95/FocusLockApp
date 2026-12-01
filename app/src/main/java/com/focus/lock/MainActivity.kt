@@ -120,6 +120,13 @@ class MainActivity : AppCompatActivity() {
         apps = appEntries()
         (todoList.adapter as BaseAdapter).notifyDataSetChanged()
         (appList.adapter as BaseAdapter).notifyDataSetChanged()
+        findViewById<TextView>(R.id.todoEmpty).visibility =
+            if (todos.isEmpty()) View.VISIBLE else View.GONE
+
+        val st = Store.stats(this)
+        findViewById<TextView>(R.id.statToday).text = "${st.todayMin} 分"
+        findViewById<TextView>(R.id.statCnt).text = "${st.todayCnt} 次"
+        findViewById<TextView>(R.id.statWeek).text = "${st.weekMin} 分"
         renderPerms()
     }
 
