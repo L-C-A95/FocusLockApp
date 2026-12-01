@@ -1,25 +1,70 @@
 package com.focus.lock
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationCompat
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-/** 待办开始时间到 → 自动进入锁机 */
+/** 闹钟总入口：锁机闹钟 / 截止提醒 / 每晚规划检查 */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
-        val id = i.getLongExtra("todoId", -1L)
-        val t = if (id > 0) Store.todo(c, id) else null
-        val end = t?.end ?: (System.currentTimeMillis() + 45 * 60_000)
-        Store.setLock(c, end)
-        LockService.start(c)
-        LockActivity.block(c)
+        when (i.getStringExtra("type") ?: "lock") {
+            "remind" -> {
+                val id = i.getLongExtra("todoId", -1L)
+                val t = if (id > 0) Store.todo(c, id) else null ?: return
+                val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                nm.createNotificationChannel(
+                    NotificationChannel("remind", "截止提醒", NotificationManager.IMPORTANCE_DEFAULT)
+                )
+                val fmt = SimpleDateFormat("M月d日 HH:mm", Locale.CHINA)
+                nm.notify(
+                    id.toInt(),
+                    NotificationCompat.Builder(c, "remind")
+                        .setSmallIcon(R.drawable.ic_launcher)
+                        .setContentTitle("截止提醒 · 还剩 5 天")
+                        .setContentText("「${t.title}」将于 ${fmt.format(Date(t.end))} 截止")
+                        .setAutoCancel(true)
+                        .build()
+                )
+            }
+
+            "plan" -> {
+                Store.schedulePlanAlarm(c)
+                if (!Store.tomorrowHasPlan(c)) {
+                    Store.setPlanningLock(c, true)
+                    LockService.start(c)
+                    PlanningActivity.block(c)
+                }
+            }
+
+            else -> {
+                val id = i.getLongExtra("todoId", -1L)
+                val t = if (id > 0) Store.todo(c, id) else null
+                val end = t?.end ?: (System.currentTimeMillis() + 45 * 60_000)
+                Store.setLock(c, end)
+                LockService.start(c)
+                LockActivity.block(c)
+            }
+        }
     }
 }
 
-/** 开机后重新注册所有未完成待办的闹钟 */
+/** 开机后恢复：待办闹钟 + 截止提醒 + 规划闹钟 + 守护服务 */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         if (i.action != Intent.ACTION_BOOT_COMPLETED) return
-        Store.todos(c).forEach { if (!it.done) Store.scheduleAlarm(c, it) }
+        Store.todos(c).forEach {
+            if (!it.done) {
+                Store.scheduleAlarm(c, it)
+                Store.scheduleRemind(c, it)
+            }
+        }
+        Store.schedulePlanAlarm(c)
+        LockService.start(c)
     }
 }

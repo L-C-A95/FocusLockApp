@@ -2,6 +2,7 @@ package com.focus.lock
 
 import android.app.AlarmManager
 import android.app.AppOpsManager
+import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
@@ -15,11 +16,13 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
@@ -41,6 +44,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appList: ListView
     private lateinit var permBox: LinearLayout
     private val tabs = mutableListOf<Button>()
+    private val monthCal: Calendar = Calendar.getInstance()
+    private var selectedDay: Calendar = Calendar.getInstance()
 
     private var todos: List<Todo> = emptyList()
     private var apps: List<Pair<String, String>> = emptyList()
@@ -96,8 +101,15 @@ class MainActivity : AppCompatActivity() {
         }
 
         findViewById<Button>(R.id.btnAddTodo).setOnClickListener { showAddTodo() }
+        findViewById<Button>(R.id.btnAddRule).setOnClickListener { showAddRule() }
+        findViewById<Button>(R.id.btnCalPrev).setOnClickListener {
+            monthCal.add(Calendar.MONTH, -1); buildCalendar()
+        }
+        findViewById<Button>(R.id.btnCalNext).setOnClickListener {
+            monthCal.add(Calendar.MONTH, 1); buildCalendar()
+        }
 
-        listOf(R.id.tabTodo to 0, R.id.tabApps to 1, R.id.tabPerm to 2).forEach { (id, idx) ->
+        listOf(R.id.tabTodo to 0, R.id.tabApps to 1, R.id.tabPerm to 2, R.id.tabCal to 3).forEach { (id, idx) ->
             val b = findViewById<Button>(id)
             tabs.add(b)
             b.setOnClickListener {
@@ -106,7 +118,14 @@ class MainActivity : AppCompatActivity() {
             }
         }
         highlight(0)
+        Store.schedulePlanAlarm(this)
+        intent?.getStringExtra("blocked")?.let { showBlocked(it) }
         refresh()
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        intent?.getStringExtra("blocked")?.let { showBlocked(it) }
     }
 
     override fun onResume() {
@@ -127,6 +146,8 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.statToday).text = "${st.todayMin} 分"
         findViewById<TextView>(R.id.statCnt).text = "${st.todayCnt} 次"
         findViewById<TextView>(R.id.statWeek).text = "${st.weekMin} 分"
+        renderRules()
+        buildCalendar()
         renderPerms()
     }
 
@@ -169,6 +190,21 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(12))
             setTextColor(Color.parseColor("#2C5F4F"))
         }
+        val tvDate = TextView(this).apply {
+            setPadding(0, dp(12), 0, dp(12))
+            setTextColor(Color.parseColor("#E8833A"))
+            text = "截止日期：${fmt(endCal.timeInMillis)}（点按修改 · 会写入日历并提前 5 天提醒）"
+        }
+        tvDate.setOnClickListener {
+            DatePickerDialog(
+                this,
+                { _, y, m, d ->
+                    endCal.set(y, m, d)
+                    tvDate.text = "截止日期：${fmt(endCal.timeInMillis)}（点按修改）"
+                },
+                endCal.get(Calendar.YEAR), endCal.get(Calendar.MONTH), endCal.get(Calendar.DAY_OF_MONTH)
+            ).show()
+        }
         fun upd() {
             tvStart.text = "开始：${fmt(startCal.timeInMillis)}（到点自动锁机）"
             tvEnd.text = "截止：${fmt(endCal.timeInMillis)}"
@@ -189,6 +225,7 @@ class MainActivity : AppCompatActivity() {
             }, endCal.get(Calendar.HOUR_OF_DAY), endCal.get(Calendar.MINUTE), true).show()
         }
         box.addView(et)
+        box.addView(tvDate)
         box.addView(tvStart)
         box.addView(tvEnd)
 
@@ -481,4 +518,222 @@ class MainActivity : AppCompatActivity() {
         SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(Date(ms))
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    // ---------- 禁用时段命中提示 ----------
+    private fun showBlocked(app: String) {
+        AlertDialog.Builder(this)
+            .setTitle("应用已被禁用")
+            .setMessage("「$app」当前处于你设置的禁用时段，到点后会自动恢复。")
+            .setPositiveButton("知道了", null)
+            .show()
+    }
+
+    // ---------- 时段禁用规则 ----------
+    private fun fmtMin(m: Int): String =
+        String.format(Locale.CHINA, "%02d:%02d", m / 60, m % 60)
+
+    private fun showAddRule() {
+        if (apps.isEmpty()) return
+        val names = apps.map { it.first }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("选择要限时禁用的应用")
+            .setItems(names) { _, w ->
+                val (label, pkg) = apps[w]
+                var startMin = 22 * 60
+                TimePickerDialog(this, { _, h, m ->
+                    startMin = h * 60 + m
+                    TimePickerDialog(this, { _, h2, m2 ->
+                        val endMin = h2 * 60 + m2
+                        if (endMin == startMin) {
+                            toast("起止时间相同")
+                            return@TimePickerDialog
+                        }
+                        Store.addRule(this, pkg, label, startMin, endMin)
+                        renderRules()
+                        toast("已设置：每天 ${fmtMin(startMin)}–${fmtMin(endMin)} 禁用「$label」")
+                    }, 23, 0, true).show()
+                }, 22, 0, true).show()
+            }
+            .show()
+    }
+
+    private fun renderRules() {
+        val box = findViewById<LinearLayout>(R.id.ruleBox)
+        box.removeAllViews()
+        val rules = Store.rules(this)
+        if (rules.isEmpty()) {
+            box.addView(
+                TextView(this).apply {
+                    text = "还没有规则。点上方「＋ 添加」选应用和时间，例如：每天 22:00–23:00 禁用抖音。"
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#A8A8A0"))
+                    setPadding(dp(4), dp(4), dp(4), dp(8))
+                }
+            )
+            return
+        }
+        rules.forEach { r ->
+            val active = Store.ruleActiveNow(r)
+            val tv = TextView(this).apply {
+                text = "${r.appLabel}\n每天 ${fmtMin(r.startMin)}–${fmtMin(r.endMin)} 禁用${if (active) " · 禁用中" else ""}"
+                textSize = 14f
+                setTextColor(Color.parseColor("#1C1C1A"))
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.WHITE)
+                }
+            }
+            tv.setOnLongClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("删除规则")
+                    .setMessage("不再限制「${r.appLabel}」？")
+                    .setPositiveButton("删除") { _, _ ->
+                        Store.removeRule(this@MainActivity, r.id)
+                        renderRules()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+                true
+            }
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            lp.setMargins(0, dp(6), 0, 0)
+            box.addView(tv, lp)
+        }
+    }
+
+    // ---------- 日历 ----------
+    private fun sameDay(ms: Long, c2: Calendar): Boolean {
+        val c1 = Calendar.getInstance()
+        c1.timeInMillis = ms
+        return c1.get(Calendar.YEAR) == c2.get(Calendar.YEAR) &&
+            c1.get(Calendar.DAY_OF_YEAR) == c2.get(Calendar.DAY_OF_YEAR)
+    }
+
+    private fun buildCalendar() {
+        findViewById<TextView>(R.id.calTitle).text =
+            SimpleDateFormat("yyyy年M月", Locale.CHINA).format(monthCal.time)
+        val grid = findViewById<GridLayout>(R.id.calGrid)
+        grid.removeAllViews()
+        val cellW = (resources.displayMetrics.widthPixels - dp(32) - dp(16)) / 7
+
+        fun cell(spec: GridLayout.Spec): GridLayout.LayoutParams =
+            GridLayout.LayoutParams(spec, GridLayout.spec(GridLayout.UNDEFINED, 1, 1f)).apply {
+                width = cellW
+                height = dp(38)
+            }
+
+        arrayOf("一", "二", "三", "四", "五", "六", "日").forEachIndexed { col, l ->
+            val tv = TextView(this).apply {
+                text = l
+                textSize = 12f
+                gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#A8A8A0"))
+            }
+            grid.addView(tv, cell(GridLayout.spec(0, 1)))
+        }
+
+        val first = (monthCal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+        val offset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7
+        val days = first.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val all = Store.todos(this)
+        var row = 1
+        var col = offset
+        for (d in 1..days) {
+            val dayCal = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, d) }
+            val hasTodo = all.any { sameDay(it.end, dayCal) }
+            val isToday = sameDay(System.currentTimeMillis(), dayCal)
+            val isSelected = sameDay(selectedDay.timeInMillis, dayCal)
+            val tv = TextView(this).apply {
+                text = d.toString()
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(
+                    when {
+                        isSelected -> Color.WHITE
+                        hasTodo -> Color.parseColor("#E8833A")
+                        else -> Color.parseColor("#1C1C1A")
+                    }
+                )
+                setTypeface(typeface, if (hasTodo || isSelected) Typeface.BOLD else Typeface.NORMAL)
+                if (isSelected || isToday) {
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(10).toFloat()
+                        setColor(
+                            if (isSelected) Color.parseColor("#2C5F4F")
+                            else Color.parseColor("#E4EFEA")
+                        )
+                    }
+                }
+                setOnClickListener {
+                    selectedDay = (dayCal.clone() as Calendar)
+                    buildCalendar()
+                }
+            }
+            grid.addView(tv, cell(GridLayout.spec(row, 1)))
+            col++
+            if (col == 7) { col = 0; row++ }
+        }
+        renderCalList()
+    }
+
+    private fun renderCalList() {
+        val box = findViewById<LinearLayout>(R.id.calListBox)
+        box.removeAllViews()
+        val day0 = (selectedDay.clone() as Calendar).apply {
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        val t0 = day0.timeInMillis
+        val t1 = t0 + 86_400_000
+        val list = Store.todos(this).filter { it.end in t0 until t1 }.sortedBy { it.end }
+        if (list.isEmpty()) {
+            box.addView(
+                TextView(this).apply {
+                    text = "这一天没有截止的待办"
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#A8A8A0"))
+                    setPadding(dp(4), dp(8), dp(4), dp(8))
+                }
+            )
+            return
+        }
+        list.forEach { t ->
+            val tv = TextView(this).apply {
+                text = "${t.title}\n${fmt(t.start)} – ${fmt(t.end)}${if (t.done) " · 已完成" else ""}"
+                textSize = 14f
+                setTextColor(Color.parseColor("#1C1C1A"))
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.WHITE)
+                }
+                setOnClickListener {
+                    Store.setDone(this@MainActivity, t.id, !t.done)
+                    refresh()
+                }
+                setOnLongClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("删除待办")
+                        .setMessage(t.title)
+                        .setPositiveButton("删除") { _, _ ->
+                            Store.removeTodo(this@MainActivity, t.id)
+                            refresh()
+                        }
+                        .setNegativeButton("取消", null)
+                        .show()
+                    true
+                }
+            }
+            val lp = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            lp.setMargins(0, dp(6), 0, 0)
+            box.addView(tv, lp)
+        }
+    }
 }

@@ -234,6 +234,37 @@
                 android:layout_weight="1"
                 android:divider="@null"
                 android:scrollbars="none" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="10dp">
+
+                <TextView
+                    android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="时段禁用 · 长按删除规则"
+                    android:textSize="15sp" android:textStyle="bold"
+                    android:textColor="@color/ink" />
+
+                <Button
+                    android:id="@+id/btnAddRule"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:paddingStart="14dp" android:paddingEnd="14dp"
+                    android:background="@drawable/btn_soft"
+                    android:textColor="@color/primary"
+                    android:textStyle="bold"
+                    android:text="＋ 添加" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/ruleBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <!-- 页3：权限 -->
@@ -270,6 +301,75 @@
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
+        <!-- 页4：日历 -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <Button
+                        android:id="@+id/btnCalPrev"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:text="‹"
+                        android:textSize="20sp"
+                        android:textColor="@color/ink" />
+
+                    <TextView
+                        android:id="@+id/calTitle"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="2026年12月"
+                        android:textSize="17sp" android:textStyle="bold"
+                        android:textColor="@color/ink"
+                        android:gravity="center" />
+
+                    <Button
+                        android:id="@+id/btnCalNext"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@null"
+                        android:text="›"
+                        android:textSize="20sp"
+                        android:textColor="@color/ink" />
+                </LinearLayout>
+
+                <GridLayout
+                    android:id="@+id/calGrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="7"
+                    android:background="@drawable/card_bg"
+                    android:padding="8dp"
+                    android:layout_marginTop="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="当日截止的待办（点按勾选，长按删除）"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:layout_marginTop="12dp" />
+
+                <LinearLayout
+                    android:id="@+id/calListBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
     </ViewFlipper>
 
     <LinearLayout
@@ -296,5 +396,11 @@
             android:layout_height="match_parent"
             android:background="@null"
             android:text="权限" />
+        <Button
+            android:id="@+id/tabCal"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:text="日历" />
     </LinearLayout>
 </LinearLayout>

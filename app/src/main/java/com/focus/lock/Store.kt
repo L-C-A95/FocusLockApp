@@ -67,6 +67,7 @@ object Store {
         list.add(t)
         saveTodos(c, list)
         scheduleAlarm(c, t)
+        scheduleRemind(c, t)
         return t
     }
 
@@ -77,6 +78,7 @@ object Store {
     fun removeTodo(c: Context, id: Long) {
         saveTodos(c, todos(c).filter { it.id != id })
         cancelAlarm(c, id)
+        cancelRemind(c, id)
     }
 
     fun todo(c: Context, id: Long): Todo? = todos(c).find { it.id == id }
@@ -104,6 +106,138 @@ object Store {
             c, id.toInt(), it,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+    }
+
+    // ---------- 截止前 5 天提醒 ----------
+    fun scheduleRemind(c: Context, t: Todo) {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = t.end - 5L * 86_400_000
+        cal.set(Calendar.HOUR_OF_DAY, 9)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        if (cal.timeInMillis <= System.currentTimeMillis()) return
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val it = Intent(c, AlarmReceiver::class.java)
+            .putExtra("type", "remind")
+            .putExtra("todoId", t.id)
+        val pi = PendingIntent.getBroadcast(
+            c, (t.id % 1_000_000).toInt() + 1_000_000, it,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        } else {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        }
+    }
+
+    fun cancelRemind(c: Context, id: Long) {
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val it = Intent(c, AlarmReceiver::class.java).putExtra("type", "remind")
+        am.cancel(
+            PendingIntent.getBroadcast(
+                c, (id % 1_000_000).toInt() + 1_000_000, it,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+    }
+
+    // ---------- 强制规划：每晚 22:00 检查 ----------
+    fun schedulePlanAlarm(c: Context) {
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 22)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+        }
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val it = Intent(c, AlarmReceiver::class.java).putExtra("type", "plan")
+        val pi = PendingIntent.getBroadcast(
+            c, 7, it,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        } else {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        }
+    }
+
+    fun tomorrowHasPlan(c: Context): Boolean {
+        val cal = Calendar.getInstance().apply {
+            add(Calendar.DAY_OF_YEAR, 1)
+            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        val t0 = cal.timeInMillis
+        val t1 = t0 + 86_400_000
+        return todos(c).any { !it.done && it.start >= t0 && it.start < t1 }
+    }
+
+    fun planningLock(c: Context): Boolean = pref(c).getBoolean("planning_lock", false)
+
+    fun setPlanningLock(c: Context, on: Boolean) {
+        pref(c).edit().putBoolean("planning_lock", on).apply()
+    }
+
+    // ---------- 时段禁用规则 ----------
+    data class TimeRule(
+        val id: Long,
+        val pkg: String,
+        val appLabel: String,
+        val startMin: Int,
+        val endMin: Int
+    )
+
+    fun rules(c: Context): MutableList<TimeRule> {
+        val arr = JSONArray(pref(c).getString("rules", "[]") ?: "[]")
+        val list = mutableListOf<TimeRule>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            list.add(
+                TimeRule(
+                    o.getLong("id"), o.getString("pkg"), o.getString("label"),
+                    o.getInt("s"), o.getInt("e")
+                )
+            )
+        }
+        return list
+    }
+
+    private fun saveRules(c: Context, list: List<TimeRule>) {
+        val arr = JSONArray()
+        list.forEach { r ->
+            arr.put(JSONObject().apply {
+                put("id", r.id); put("pkg", r.pkg); put("label", r.appLabel)
+                put("s", r.startMin); put("e", r.endMin)
+            })
+        }
+        pref(c).edit().putString("rules", arr.toString()).apply()
+    }
+
+    fun addRule(c: Context, pkg: String, label: String, startMin: Int, endMin: Int): TimeRule {
+        val r = TimeRule(System.currentTimeMillis(), pkg, label, startMin, endMin)
+        val list = rules(c); list.add(r); saveRules(c, list)
+        return r
+    }
+
+    fun removeRule(c: Context, id: Long) {
+        saveRules(c, rules(c).filter { it.id != id })
+    }
+
+    fun ruleFor(c: Context, pkg: String): TimeRule? =
+        rules(c).find { it.pkg == pkg }
+
+    fun ruleActiveNow(r: TimeRule): Boolean {
+        val now = Calendar.getInstance()
+        val cur = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        return if (r.startMin <= r.endMin) {
+            cur in r.startMin..r.endMin
+        } else {
+            cur >= r.startMin || cur <= r.endMin
+        }
     }
 
     // ---------- 白名单 ----------

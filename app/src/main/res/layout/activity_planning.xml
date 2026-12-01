@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="28dp"
+    android:background="@drawable/lock_bg">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="72dp"
+        android:text="今晚 · 规划明天"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="明天的计划还没有写。写完至少一条明天的待办，手机才能继续使用。"
+        android:textSize="14sp"
+        android:textColor="#CCFFFFFF"
+        android:lineSpacingExtra="4dp" />
+
+    <EditText
+        android:id="@+id/etPlanTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="40dp"
+        android:hint="明天要做的事，如：高数第三章习题"
+        android:textColor="#FFFFFF"
+        android:textColorHint="#66FFFFFF"
+        android:backgroundTint="#55FFFFFF"
+        android:inputType="text" />
+
+    <TextView
+        android:id="@+id/tvPlanStart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="开始：明天 09:00"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#7FC8A9" />
+
+    <TextView
+        android:id="@+id/tvPlanEnd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="结束：明天 12:00"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#7FC8A9" />
+
+    <Button
+        android:id="@+id/btnPlanSave"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="48dp"
+        android:background="@drawable/btn_soft"
+        android:textColor="@color/primary"
+        android:textStyle="bold"
+        android:text="保存计划 · 解锁手机" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="计划保存后，明天到开始时间会自动锁机"
+        android:textSize="12sp"
+        android:textColor="#99FFFFFF"
+        android:gravity="center" />
+</LinearLayout>

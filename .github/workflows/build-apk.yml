@@ -35,9 +35,9 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1
-          name: 锁屏自习 v1.1
-          body: "界面翻新 + 专注统计。安装后到 App 的「权限」页按顺序开权限。"
+          tag_name: v1.2
+          name: 锁屏自习 v1.2
+          body: "新增：日历+截止提醒（提前5天）、强制规划明天、时段禁用、桌面小组件。"
           files: app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

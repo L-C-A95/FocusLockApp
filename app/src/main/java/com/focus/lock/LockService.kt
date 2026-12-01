@@ -28,9 +28,10 @@ class LockService : Service() {
         super.onCreate()
         usm = getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
     }
-
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (Store.lockEnd(this) <= System.currentTimeMillis()) {
+        if (Store.lockEnd(this) <= System.currentTimeMillis() &&
+            !Store.planningLock(this) && Store.rules(this).isEmpty()
+        ) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -47,9 +48,12 @@ class LockService : Service() {
         nm.createNotificationChannel(
             NotificationChannel("lock", "锁机守护", NotificationManager.IMPORTANCE_LOW)
         )
+        val locking = Store.lockEnd(this) > System.currentTimeMillis()
+        val title = if (locking) "锁机进行中" else "专注守护运行中"
+        val text = if (locking) "非白名单应用已冻结 · 点按回到锁屏" else "时段禁用与规划提醒生效中"
         return NotificationCompat.Builder(this, "lock")
-            .setContentTitle("锁机进行中")
-            .setContentText("非白名单应用已冻结 · 点按回到锁屏")
+            .setContentTitle(title)
+            .setContentText(text)
             .setContentIntent(lockPendingIntent())
             .setSmallIcon(R.drawable.ic_launcher)
             .setOngoing(true)
@@ -67,11 +71,21 @@ class LockService : Service() {
 
     private fun tick() {
         if (!running) return
-        if (System.currentTimeMillis() >= Store.lockEnd(this)) {
-            LockActivity.finishLock(this)
-            Toast.makeText(this, "锁机完成", Toast.LENGTH_SHORT).show()
+        val now = System.currentTimeMillis()
+        val locking = now < Store.lockEnd(this)
+        val planning = Store.planningLock(this)
+        val hasRules = Store.rules(this).isNotEmpty()
+        if (!locking && !planning && !hasRules) {
             stopSelf()
             return
+        }
+        if (locking && now >= Store.lockEnd(this)) {
+            LockActivity.finishLock(this)
+            Toast.makeText(this, "锁机完成", Toast.LENGTH_SHORT).show()
+            if (!planning && !hasRules) {
+                stopSelf()
+                return
+            }
         }
 
         val now = System.currentTimeMillis()
@@ -90,6 +104,7 @@ class LockService : Service() {
 
         val wl = Store.whitelist(this)
         val launcherPkgs = launchers()
+        val lockingNow = System.currentTimeMillis() < Store.lockEnd(this)
 
         // 1) 音乐/听书类白名单应用退到后台 → 立即关闭后台并拉回锁屏
         pausedMusic.forEach {
@@ -98,7 +113,27 @@ class LockService : Service() {
             LockActivity.block(this)
         }
 
-        // 2) 前台出现非白名单应用（含桌面）→ 拉回锁屏
+        // 2) 强制规划模式：明天计划没写完 → 拉回规划页（锁机优先）
+        if (!lockingNow && planning && fg != packageName && fg != "com.android.systemui") {
+            PlanningActivity.block(this)
+        }
+
+        // 3) 时段禁用：命中规则的应用直接禁用（非锁机、非规划状态）
+        if (!lockingNow && !planning && fg != null && fg != packageName &&
+            fg != "com.android.systemui"
+        ) {
+            val rule = Store.ruleFor(this, fg)
+            if (rule != null && Store.ruleActiveNow(rule)) {
+                val i2 = Intent(this, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                    .putExtra("blocked", rule.appLabel)
+                startActivity(i2)
+                (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+                    .killBackgroundProcesses(fg)
+            }
+        }
+
+        // 4) 锁机中：前台出现非白名单应用（含桌面）→ 拉回锁屏
         if (fg != null && fg != packageName && fg != "com.android.systemui" &&
             fg !in wl && fg !in launcherPkgs
         ) {
