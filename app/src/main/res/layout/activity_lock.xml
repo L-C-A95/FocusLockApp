@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:padding="24dp"
+    android:background="@drawable/lock_bg">
+
+    <TextView
+        android:id="@+id/taskTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="96dp"
+        android:text="专注锁机"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/deadline"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="到点自动解锁"
+        android:textSize="14sp"
+        android:textColor="#CCFFFFFF"
+        android:gravity="center" />
+
+    <TextView
+        android:id="@+id/cdText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="56dp"
+        android:text="45:00"
+        android:textSize="72sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="剩余时间"
+        android:textSize="12sp"
+        android:textColor="#B3FFFFFF"
+        android:letterSpacing="0.2" />
+
+    <Button
+        android:id="@+id/btnWhitelist"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="56dp"
+        android:text="打开白名单应用"
+        android:textColor="#FFFFFF"
+        android:backgroundTint="#33FFFFFF" />
+
+    <Button
+        android:id="@+id/btnGiveUp"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:text="提前结束锁机（密码 + 理由）"
+        android:textColor="#B3FFFFFF"
+        android:backgroundTint="#1AFFFFFF" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="非白名单应用已冻结 · 音乐类退后台即关闭"
+        android:textSize="12sp"
+        android:textColor="#99FFFFFF"
+        android:gravity="center" />
+</LinearLayout>

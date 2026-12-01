@@ -1,0 +1,183 @@
+package com.focus.lock
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import org.json.JSONArray
+import org.json.JSONObject
+
+data class Todo(
+    val id: Long,
+    val title: String,
+    val start: Long,
+    val end: Long,
+    val done: Boolean = false
+)
+
+object Store {
+    private const val PREF = "focus_lock"
+    private const val KEY_TODOS = "todos"
+    private const val KEY_WL = "whitelist"
+    private const val KEY_MUSIC = "music"
+    private const val KEY_LOCK_END = "lock_end"
+
+    private fun pref(c: Context) = c.getSharedPreferences(PREF, Context.MODE_PRIVATE)
+
+    // ---------- 待办 ----------
+    fun todos(c: Context): MutableList<Todo> {
+        val arr = JSONArray(pref(c).getString(KEY_TODOS, "[]") ?: "[]")
+        val list = mutableListOf<Todo>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            list.add(
+                Todo(
+                    o.getLong("id"),
+                    o.getString("title"),
+                    o.getLong("start"),
+                    o.getLong("end"),
+                    o.getBoolean("done")
+                )
+            )
+        }
+        return list
+    }
+
+    private fun saveTodos(c: Context, list: List<Todo>) {
+        val arr = JSONArray()
+        list.forEach { t ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", t.id)
+                    put("title", t.title)
+                    put("start", t.start)
+                    put("end", t.end)
+                    put("done", t.done)
+                }
+            )
+        }
+        pref(c).edit().putString(KEY_TODOS, arr.toString()).apply()
+    }
+
+    fun addTodo(c: Context, title: String, start: Long, end: Long): Todo {
+        val t = Todo(System.currentTimeMillis(), title, start, end)
+        val list = todos(c)
+        list.add(t)
+        saveTodos(c, list)
+        scheduleAlarm(c, t)
+        return t
+    }
+
+    fun setDone(c: Context, id: Long, done: Boolean) {
+        saveTodos(c, todos(c).map { if (it.id == id) it.copy(done = done) else it })
+    }
+
+    fun removeTodo(c: Context, id: Long) {
+        saveTodos(c, todos(c).filter { it.id != id })
+        cancelAlarm(c, id)
+    }
+
+    fun todo(c: Context, id: Long): Todo? = todos(c).find { it.id == id }
+
+    // ---------- 闹钟：到开始时间自动锁机 ----------
+    fun scheduleAlarm(c: Context, t: Todo) {
+        if (t.start <= System.currentTimeMillis() || t.done) return
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = alarmPi(c, t.id)
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.start, pi)
+        } else {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t.start, pi)
+        }
+    }
+
+    fun cancelAlarm(c: Context, id: Long) {
+        val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        am.cancel(alarmPi(c, id))
+    }
+
+    private fun alarmPi(c: Context, id: Long): PendingIntent {
+        val it = Intent(c, AlarmReceiver::class.java).putExtra("todoId", id)
+        return PendingIntent.getBroadcast(
+            c, id.toInt(), it,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    // ---------- 白名单 ----------
+    fun whitelist(c: Context): MutableSet<String> =
+        (pref(c).getStringSet(KEY_WL, emptySet()) ?: emptySet()).toMutableSet()
+
+    fun setWhitelisted(c: Context, pkg: String, on: Boolean) {
+        val s = whitelist(c)
+        if (on) s.add(pkg) else s.remove(pkg)
+        pref(c).edit().putStringSet(KEY_WL, s).apply()
+    }
+
+    // ---------- 音乐类应用（退后台即关闭） ----------
+    fun musicApps(c: Context): MutableSet<String> =
+        (pref(c).getStringSet(KEY_MUSIC, emptySet()) ?: emptySet()).toMutableSet()
+
+    fun setMusic(c: Context, pkg: String, on: Boolean) {
+        val s = musicApps(c)
+        if (on) s.add(pkg) else s.remove(pkg)
+        pref(c).edit().putStringSet(KEY_MUSIC, s).apply()
+    }
+
+    // ---------- 锁机状态 ----------
+    fun lockEnd(c: Context): Long = pref(c).getLong(KEY_LOCK_END, 0)
+
+    fun setLock(c: Context, end: Long) {
+        pref(c).edit().putLong(KEY_LOCK_END, end).apply()
+    }
+
+    // ---------- 解锁密码（提前结束锁机用） ----------
+    fun sha256(s: String): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        return md.digest(s.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+    }
+
+    fun pin(c: Context): String? =
+        pref(c).getString("pin", null)?.takeIf { it.isNotEmpty() }
+
+    fun setPin(c: Context, raw: String) {
+        pref(c).edit().putString("pin", sha256(raw)).apply()
+    }
+
+    fun checkPin(c: Context, raw: String): Boolean = pin(c) == sha256(raw)
+
+    // ---------- 逃生记录 ----------
+    data class Escape(val time: Long, val title: String, val reason: String, val shot: Boolean)
+
+    private fun escapeJson(e: Escape): JSONObject = JSONObject().apply {
+        put("time", e.time)
+        put("title", e.title)
+        put("reason", e.reason)
+        put("shot", e.shot)
+    }
+
+    fun escapes(c: Context): List<Escape> {
+        val arr = JSONArray(pref(c).getString("escapes", "[]") ?: "[]")
+        val list = mutableListOf<Escape>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            list.add(
+                Escape(
+                    o.getLong("time"),
+                    o.getString("title"),
+                    o.getString("reason"),
+                    o.getBoolean("shot")
+                )
+            )
+        }
+        return list
+    }
+
+    fun addEscape(c: Context, e: Escape) {
+        val arr = JSONArray()
+        arr.put(escapeJson(e))
+        escapes(c).take(49).forEach { arr.put(escapeJson(it)) }
+        pref(c).edit().putString("escapes", arr.toString()).apply()
+    }
+}

@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="锁屏自习"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/ink"
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingTop="16dp" android:paddingBottom="4dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="非白名单一律冻结 · 白名单各自限流"
+        android:textSize="12sp"
+        android:textColor="@color/ink2"
+        android:paddingStart="16dp" android:paddingEnd="16dp"
+        android:paddingBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="16dp" android:paddingEnd="16dp">
+
+        <Button
+            android:id="@+id/btnLock25"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:text="锁 25 分钟" />
+        <Button
+            android:id="@+id/btnLock45"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:text="45" />
+        <Button
+            android:id="@+id/btnLock90"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="44dp"
+            android:text="90" />
+    </LinearLayout>
+
+    <ViewFlipper
+        android:id="@+id/flipper"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- 页1：待办 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    android:text="待办 · 到点自动锁机"
+                    android:textSize="17sp" android:textStyle="bold"
+                    android:textColor="@color/ink" />
+
+                <Button
+                    android:id="@+id/btnAddTodo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="＋ 新建" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="点一下勾选完成，长按删除"
+                android:textSize="12sp"
+                android:textColor="@color/ink3"
+                android:paddingBottom="6dp" />
+
+            <ListView
+                android:id="@+id/todoList"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="@null" />
+        </LinearLayout>
+
+        <!-- 页2：白名单 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="白名单"
+                android:textSize="17sp" android:textStyle="bold"
+                android:textColor="@color/ink" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="锁机期间只保留这些 App。长按条目可标记为音乐类（退后台立即关闭）。"
+                android:textSize="12sp"
+                android:textColor="@color/ink3"
+                android:paddingBottom="6dp" />
+
+            <ListView
+                android:id="@+id/appList"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="@null" />
+        </LinearLayout>
+
+        <!-- 页3：权限 -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="权限自检"
+                    android:textSize="17sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:paddingBottom="4dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="以下权限缺一个，锁机就可能被绕过。"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:paddingBottom="8dp" />
+
+                <LinearLayout
+                    android:id="@+id/permBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+    </ViewFlipper>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:background="#FFFFFF">
+
+        <Button
+            android:id="@+id/tabTodo"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:text="待办" />
+        <Button
+            android:id="@+id/tabApps"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:text="白名单" />
+        <Button
+            android:id="@+id/tabPerm"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:text="权限" />
+    </LinearLayout>
+</LinearLayout>
