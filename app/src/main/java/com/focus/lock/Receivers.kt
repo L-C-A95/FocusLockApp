@@ -15,6 +15,7 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.getStringExtra("type") ?: "lock") {
             "remind" -> {
+                if (!Store.switch(c, "remind")) return
                 val id = i.getLongExtra("todoId", -1L)
                 val t = if (id > 0) Store.todo(c, id) else null
                 if (t == null) return
@@ -36,14 +37,19 @@ class AlarmReceiver : BroadcastReceiver() {
 
             "plan" -> {
                 Store.schedulePlanAlarm(c)
-                if (!Store.tomorrowHasPlan(c)) {
+                if (!Store.switch(c, "planning")) return
+                val targetDay = Store.dayIndexOf(1) // 22:00 检查 → 目标为明天
+                if (!Store.hasPlanForDay(c, targetDay)) {
                     Store.setPlanningLock(c, true)
                     LockService.start(c)
-                    PlanningActivity.block(c)
+                    PlanningActivity.block(c, targetDay)
+                } else {
+                    Store.setPlanGateDay(c, targetDay)
                 }
             }
 
             else -> {
+                if (!Store.switch(c, "autoLock")) return
                 val id = i.getLongExtra("todoId", -1L)
                 val t = if (id > 0) Store.todo(c, id) else null
                 val end = t?.end ?: (System.currentTimeMillis() + 45 * 60_000)

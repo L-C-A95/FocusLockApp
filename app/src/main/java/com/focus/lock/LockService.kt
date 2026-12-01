@@ -30,7 +30,7 @@ class LockService : Service() {
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (Store.lockEnd(this) <= System.currentTimeMillis() &&
-            !Store.planningLock(this) && Store.rules(this).isEmpty()
+            !Store.planningLock(this) && !Store.rulesActive(this)
         ) {
             stopSelf()
             return START_NOT_STICKY
@@ -74,7 +74,7 @@ class LockService : Service() {
         val now = System.currentTimeMillis()
         val locking = now < Store.lockEnd(this)
         val planning = Store.planningLock(this)
-        val hasRules = Store.rules(this).isNotEmpty()
+        val hasRules = Store.rulesActive(this)
         if (!locking && !planning && !hasRules) {
             stopSelf()
             return
@@ -106,19 +106,34 @@ class LockService : Service() {
         val lockingNow = System.currentTimeMillis() < Store.lockEnd(this)
 
         // 1) 音乐/听书类白名单应用退到后台 → 立即关闭后台并拉回锁屏
-        pausedMusic.forEach {
-            (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
-                .killBackgroundProcesses(it)
-            LockActivity.block(this)
+        if (Store.switch(this, "killMusic")) {
+            pausedMusic.forEach {
+                (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+                    .killBackgroundProcesses(it)
+                LockActivity.block(this)
+            }
         }
 
-        // 2) 强制规划模式：明天计划没写完 → 拉回规划页（锁机优先）
+        // 1.5) 规划窗口自检：22:00–24:00 查明天、0:00–5:00 查当天，没写计划立即锁
+        if (!lockingNow && !planning && fg != packageName && fg != "com.android.systemui") {
+            val target = Store.planTargetDay(this)
+            if (target != null) {
+                if (Store.hasPlanForDay(this, target)) {
+                    Store.setPlanGateDay(this, target)
+                } else {
+                    Store.setPlanningLock(this, true)
+                    PlanningActivity.block(this, target)
+                }
+            }
+        }
+
+        // 2) 强制规划模式：计划没写完 → 拉回规划页（锁机优先）
         if (!lockingNow && planning && fg != packageName && fg != "com.android.systemui") {
             PlanningActivity.block(this)
         }
 
         // 3) 时段禁用：命中规则的应用直接禁用（非锁机、非规划状态）
-        if (!lockingNow && !planning && fg != null && fg != packageName &&
+        if (hasRules && !lockingNow && !planning && fg != null && fg != packageName &&
             fg != "com.android.systemui"
         ) {
             val rule = Store.ruleFor(this, fg)

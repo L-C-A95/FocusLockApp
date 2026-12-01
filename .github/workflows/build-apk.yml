@@ -44,9 +44,9 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.2
-          name: 锁屏自习 v1.2
-          body: "新增：日历+截止提醒（提前5天）、强制规划明天、时段禁用、桌面小组件。"
+          tag_name: v1.3
+          name: 锁屏自习 v1.3
+          body: "新增：新建待办全新改版（日期+时间选择器）、日历近期截止常显、功能开关（六项可自由开关）、强制规划升级（22:00 查明天、0:00–5:00 查当天）。"
           files: app/build/outputs/apk/debug/app-debug.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -110,6 +110,7 @@ object Store {
 
     // ---------- 截止前 5 天提醒 ----------
     fun scheduleRemind(c: Context, t: Todo) {
+        if (!switch(c, "remind")) return
         val cal = Calendar.getInstance()
         cal.timeInMillis = t.end - 5L * 86_400_000
         cal.set(Calendar.HOUR_OF_DAY, 9)
@@ -143,7 +144,7 @@ object Store {
         )
     }
 
-    // ---------- 强制规划：每晚 22:00 检查 ----------
+    // ---------- 强制规划：22:00–24:00 查明天，0:00–5:00 查当天 ----------
     fun schedulePlanAlarm(c: Context) {
         val cal = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 22)
@@ -165,15 +166,50 @@ object Store {
         }
     }
 
-    fun tomorrowHasPlan(c: Context): Boolean {
-        val cal = Calendar.getInstance().apply {
-            add(Calendar.DAY_OF_YEAR, 1)
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
-        }
-        val t0 = cal.timeInMillis
+    /** 本地某一天的日索引（当地零点的毫秒数 / 86400000），用于规划闸门去重 */
+    fun dayIndexOf(offsetDays: Int, base: Long = System.currentTimeMillis()): Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = base
+        cal.add(Calendar.DAY_OF_YEAR, offsetDays)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        return cal.timeInMillis / 86_400_000
+    }
+
+    /** 某一天（日索引）是否已有未完成的计划 */
+    fun hasPlanForDay(c: Context, day: Long): Boolean {
+        val t0 = day * 86_400_000
         val t1 = t0 + 86_400_000
         return todos(c).any { !it.done && it.start >= t0 && it.start < t1 }
+    }
+
+    fun tomorrowHasPlan(c: Context): Boolean = hasPlanForDay(c, dayIndexOf(1))
+
+    /** 规划闸门：记录"哪一天的计划已确认过"，避免重复触发 */
+    fun planGateDay(c: Context): Long = pref(c).getLong("plan_gate_day", -1)
+
+    fun setPlanGateDay(c: Context, day: Long) {
+        pref(c).edit().putLong("plan_gate_day", day).apply()
+    }
+
+    /**
+     * 当前是否处于"必须规划"窗口。
+     * 22:00–24:00 → 目标为明天；0:00–5:00 → 目标为当天（防止当天懈怠）。
+     * 返回目标日的日索引；null = 不在窗口内 / 开关关闭 / 该日已满足。
+     */
+    fun planTargetDay(c: Context): Long? {
+        if (!switch(c, "planning")) return null
+        val now = Calendar.getInstance()
+        val offset = when (now.get(Calendar.HOUR_OF_DAY)) {
+            in 22..23 -> 1
+            in 0..4 -> 0
+            else -> return null
+        }
+        val day = dayIndexOf(offset)
+        if (planGateDay(c) == day) return null
+        return day
     }
 
     fun planningLock(c: Context): Boolean = pref(c).getBoolean("planning_lock", false)
@@ -181,6 +217,19 @@ object Store {
     fun setPlanningLock(c: Context, on: Boolean) {
         pref(c).edit().putBoolean("planning_lock", on).apply()
     }
+
+    // ---------- 功能开关 ----------
+    /** 可选开关：autoLock / killMusic / timeRules / planning / remind / escape */
+    fun switch(c: Context, key: String, def: Boolean = true): Boolean =
+        pref(c).getBoolean("sw_$key", def)
+
+    fun setSwitch(c: Context, key: String, on: Boolean) {
+        pref(c).edit().putBoolean("sw_$key", on).apply()
+    }
+
+    /** 时段禁用是否生效（有规则且开关打开） */
+    fun rulesActive(c: Context): Boolean =
+        switch(c, "timeRules") && rules(c).isNotEmpty()
 
     // ---------- 时段禁用规则 ----------
     data class TimeRule(

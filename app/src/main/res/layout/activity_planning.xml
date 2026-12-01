@@ -7,6 +7,7 @@
     android:background="@drawable/lock_bg">
 
     <TextView
+        android:id="@+id/tvPlanTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="72dp"
@@ -16,6 +17,7 @@
         android:textColor="#FFFFFF" />
 
     <TextView
+        android:id="@+id/tvPlanDesc"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
@@ -69,7 +71,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
-        android:text="计划保存后，明天到开始时间会自动锁机"
+        android:text="计划保存后，到开始时间会自动锁机"
         android:textSize="12sp"
         android:textColor="#99FFFFFF"
         android:gravity="center" />

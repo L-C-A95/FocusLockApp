@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
@@ -47,7 +48,10 @@ class LockActivity : Activity() {
 
         findViewById<Button>(R.id.btnWhitelist).setOnClickListener { showWhitelistApps() }
 
-        findViewById<Button>(R.id.btnGiveUp).setOnClickListener { showEscapeReason() }
+        val giveUp = findViewById<Button>(R.id.btnGiveUp)
+        giveUp.visibility =
+            if (Store.switch(this, "escape")) View.VISIBLE else View.GONE
+        giveUp.setOnClickListener { showEscapeReason() }
     }
 
     override fun onResume() {
@@ -84,7 +88,7 @@ class LockActivity : Activity() {
         val min = ((System.currentTimeMillis() - Store.lockStart(this)) / 60000).toInt()
         if (min > 0) Store.recordSession(this, min)
         Store.setLock(this, 0)
-        if (Store.rules(this).isEmpty() && !Store.planningLock(this)) {
+        if (!Store.rulesActive(this) && !Store.planningLock(this)) {
             LockService.stop(this)
         }
         Toast.makeText(this, "锁机完成，辛苦了", Toast.LENGTH_SHORT).show()
@@ -187,7 +191,7 @@ class LockActivity : Activity() {
             Store.Escape(System.currentTimeMillis(), taskName, reason, pendingShot != null)
         )
         Store.setLock(this, 0)
-        if (Store.rules(this).isEmpty() && !Store.planningLock(this)) {
+        if (!Store.rulesActive(this) && !Store.planningLock(this)) {
             LockService.stop(this)
         }
         Toast.makeText(this, "已记录理由，锁机结束", Toast.LENGTH_SHORT).show()
