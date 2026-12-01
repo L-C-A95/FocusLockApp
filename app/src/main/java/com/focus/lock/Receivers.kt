@@ -16,7 +16,8 @@ class AlarmReceiver : BroadcastReceiver() {
         when (i.getStringExtra("type") ?: "lock") {
             "remind" -> {
                 val id = i.getLongExtra("todoId", -1L)
-                val t = if (id > 0) Store.todo(c, id) else null ?: return
+                val t = if (id > 0) Store.todo(c, id) else null
+                if (t == null) return
                 val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 nm.createNotificationChannel(
                     NotificationChannel("remind", "截止提醒", NotificationManager.IMPORTANCE_DEFAULT)

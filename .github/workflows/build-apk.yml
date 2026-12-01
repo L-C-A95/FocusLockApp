@@ -24,7 +24,16 @@ jobs:
           gradle-version: '8.4'
 
       - name: Build debug APK
-        run: gradle assembleDebug --no-daemon
+        run: |
+          gradle assembleDebug --no-daemon 2>&1 | tee build.log
+          test ${PIPESTATUS[0]} -eq 0
+
+      - name: Upload failure log
+        if: failure()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: debug-logs
+          files: build.log
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
