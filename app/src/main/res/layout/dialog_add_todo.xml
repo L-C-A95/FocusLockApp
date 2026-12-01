@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="22dp" android:paddingEnd="22dp"
+    android:paddingTop="20dp" android:paddingBottom="6dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="新建待办"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="@color/ink" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="填任务、选时间，到点自动锁机"
+        android:textSize="12sp"
+        android:textColor="@color/ink3" />
+
+    <EditText
+        android:id="@+id/etTodoTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/card_bg"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingTop="12dp" android:paddingBottom="12dp"
+        android:hint="任务内容，如：高数第三章习题"
+        android:textSize="15sp"
+        android:textColor="@color/ink"
+        android:textColorHint="@color/ink3"
+        android:inputType="text"
+        android:backgroundTint="@null" />
+
+    <LinearLayout
+        android:id="@+id/rowStart"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/card_bg"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingTop="14dp" android:paddingBottom="14dp">
+
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="开始时间"
+            android:textSize="14sp"
+            android:textColor="#6E6E68" />
+
+        <TextView
+            android:id="@+id/tvStartVal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="12月2日 00:50"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/primary"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="›"
+            android:textSize="16sp"
+            android:textColor="@color/ink3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/rowEnd"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/card_bg"
+        android:paddingStart="14dp" android:paddingEnd="14dp"
+        android:paddingTop="14dp" android:paddingBottom="14dp">
+
+        <TextView
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="截止时间"
+            android:textSize="14sp"
+            android:textColor="#6E6E68" />
+
+        <TextView
+            android:id="@+id/tvEndVal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="12月2日 01:35"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="@color/accent"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="›"
+            android:textSize="16sp"
+            android:textColor="@color/ink3" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="截止日期会写入日历并在截止前 5 天上午 9:00 提醒；到开始时间自动锁机。"
+        android:textSize="12sp"
+        android:textColor="@color/ink3"
+        android:lineSpacingExtra="2dp" />
+</LinearLayout>

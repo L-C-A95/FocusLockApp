@@ -110,7 +110,7 @@ class MainActivity : AppCompatActivity() {
             monthCal.add(Calendar.MONTH, 1); buildCalendar()
         }
 
-        listOf(R.id.tabTodo to 0, R.id.tabApps to 1, R.id.tabPerm to 2, R.id.tabCal to 3).forEach { (id, idx) ->
+        listOf(R.id.tabTodo to 0, R.id.tabApps to 1, R.id.tabSet to 2, R.id.tabPerm to 3, R.id.tabCal to 4).forEach { (id, idx) ->
             val b = findViewById<Button>(id)
             tabs.add(b)
             b.setOnClickListener {
@@ -148,6 +148,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.statCnt).text = "${st.todayCnt} 次"
         findViewById<TextView>(R.id.statWeek).text = "${st.weekMin} 分"
         renderRules()
+        renderSettings()
         buildCalendar()
         renderPerms()
     }
@@ -178,40 +179,10 @@ class MainActivity : AppCompatActivity() {
         var startCal = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }
         var endCal = (startCal.clone() as Calendar).apply { add(Calendar.MINUTE, 45) }
 
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(8), dp(20), 0)
-        }
-        val et = EditText(this).apply { hint = "任务内容，如：高数第三章习题" }
-
-        fun row(label: String, color: String): Pair<LinearLayout, TextView> {
-            val r = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(14), dp(12), dp(14), dp(12))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat()
-                    setColor(Color.WHITE)
-                }
-            }
-            val lv = TextView(this).apply {
-                text = label
-                textSize = 14f
-                setTextColor(Color.parseColor("#6E6E68"))
-            }
-            val vv = TextView(this).apply {
-                textSize = 15f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(Color.parseColor(color))
-                gravity = Gravity.END
-            }
-            r.addView(lv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            r.addView(vv)
-            return r to vv
-        }
-
-        val (startRow, tvStart) = row("开始时间", "#2C5F4F")
-        val (endRow, tvEnd) = row("截止时间", "#E8833A")
+        val view = layoutInflater.inflate(R.layout.dialog_add_todo, null)
+        val et = view.findViewById<EditText>(R.id.etTodoTitle)
+        val tvStart = view.findViewById<TextView>(R.id.tvStartVal)
+        val tvEnd = view.findViewById<TextView>(R.id.tvEndVal)
         val fmtFull = SimpleDateFormat("M月d日 HH:mm", Locale.CHINA)
 
         fun pickDateTime(cal: Calendar, after: () -> Unit) {
@@ -233,28 +204,11 @@ class MainActivity : AppCompatActivity() {
             tvEnd.text = fmtFull.format(Date(endCal.timeInMillis))
         }
         upd()
-        startRow.setOnClickListener { pickDateTime(startCal) { upd() } }
-        endRow.setOnClickListener { pickDateTime(endCal) { upd() } }
-
-        box.addView(et)
-        box.addView(startRow, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(0, dp(10), 0, 0) })
-        box.addView(endRow, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(0, dp(8), 0, 0) })
-        box.addView(
-            TextView(this).apply {
-                text = "截止时间会写入日历，并在截止前 5 天上午 9:00 提醒；到开始时间自动锁机。"
-                textSize = 12f
-                setTextColor(Color.parseColor("#A8A8A0"))
-                setPadding(dp(4), dp(12), dp(4), 0)
-            }
-        )
+        view.findViewById<View>(R.id.rowStart).setOnClickListener { pickDateTime(startCal) { upd() } }
+        view.findViewById<View>(R.id.rowEnd).setOnClickListener { pickDateTime(endCal) { upd() } }
 
         AlertDialog.Builder(this)
-            .setTitle("新建待办")
-            .setView(box)
+            .setView(view)
             .setPositiveButton("保存") { _, _ ->
                 if (endCal.timeInMillis <= startCal.timeInMillis) {
                     toast("截止时间需晚于开始时间")
@@ -346,33 +300,6 @@ class MainActivity : AppCompatActivity() {
     private fun renderPerms() {
         permBox.removeAllViews()
 
-        // ---- 功能开关 ----
-        permBox.addView(
-            TextView(this).apply {
-                text = "功能开关"
-                textSize = 16f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(Color.parseColor("#1C1C1A"))
-                setPadding(dp(4), dp(8), dp(4), dp(4))
-            }
-        )
-        switchRow("到点自动锁机", "autoLock", "待办开始时间一到，自动进入全屏锁机")
-        switchRow("音乐类退后台即关", "killMusic", "锁机期间音乐/听书类应用退到后台立即关闭")
-        switchRow("时段禁用", "timeRules", "禁用时段内打开应用会被强制退出并清理后台")
-        switchRow("强制规划", "planning", "每晚 22:00 检查明天的计划，0:00–5:00 检查当天的计划")
-        switchRow("截止提醒", "remind", "截止日期前 5 天上午 9:00 推送提醒")
-        switchRow("逃生口（提前结束锁机）", "escape", "关闭后锁机期间无法提前结束，只能等倒计时走完")
-
-        permBox.addView(
-            TextView(this).apply {
-                text = "权限自检"
-                textSize = 16f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(Color.parseColor("#1C1C1A"))
-                setPadding(dp(4), dp(16), dp(4), dp(4))
-            }
-        )
-
         val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
         val admin = dpm.isAdminActive(ComponentName(this, AdminReceiver::class.java))
         val overlay = Settings.canDrawOverlays(this)
@@ -451,8 +378,6 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(4), dp(12), dp(4), dp(24))
         }
         permBox.addView(note)
-        permBox.addView(textButton("设置解锁密码（提前结束锁机用）") { showSetPin() })
-        permBox.addView(textButton("查看逃生记录") { showEscapes() })
     }
 
     // ---------- 解锁密码 ----------
@@ -553,7 +478,32 @@ class MainActivity : AppCompatActivity() {
         return box
     }
 
-    private fun switchRow(name: String, key: String, desc: String) {
+    // ---------- 设置页：功能开关 + 更多 ----------
+    private fun renderSettings() {
+        val box = findViewById<LinearLayout>(R.id.switchBox)
+        if (box == null || box.childCount > 0) return
+        box.addView(sectionTitle("功能开关"))
+        switchRow(box, "到点自动锁机", "autoLock", "待办开始时间一到，自动进入全屏锁机")
+        switchRow(box, "音乐类退后台即关", "killMusic", "锁机期间音乐/听书类应用退到后台立即关闭")
+        switchRow(box, "时段禁用", "timeRules", "禁用时段内打开应用会被强制退出并清理后台")
+        switchRow(box, "强制规划", "planning", "每晚 22:00 查明天的计划，0:00–5:00 查当天的计划")
+        switchRow(box, "截止提醒", "remind", "截止日期前 5 天上午 9:00 推送提醒")
+        switchRow(box, "逃生口（提前结束锁机）", "escape", "关闭后锁机期间无法提前结束，只能等倒计时走完")
+        box.addView(sectionTitle("更多"))
+        box.addView(textButton("设置解锁密码（提前结束锁机用）") { showSetPin() })
+        box.addView(textButton("查看逃生记录") { showEscapes() })
+    }
+
+    private fun sectionTitle(text: String): TextView =
+        TextView(this).apply {
+            this.text = text
+            textSize = 17f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.parseColor("#1C1C1A"))
+            setPadding(dp(4), dp(8), dp(4), dp(4))
+        }
+
+    private fun switchRow(target: LinearLayout, name: String, key: String, desc: String) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -596,7 +546,7 @@ class MainActivity : AppCompatActivity() {
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         lp.setMargins(0, dp(4), 0, 0)
-        permBox.addView(box, lp)
+        target.addView(box, lp)
     }
 
     private fun highlight(idx: Int) {
@@ -721,12 +671,17 @@ class MainActivity : AppCompatActivity() {
         grid.removeAllViews()
         val cellW = (resources.displayMetrics.widthPixels - dp(32) - dp(16)) / 7
 
-        fun cell(spec: GridLayout.Spec): GridLayout.LayoutParams =
-            GridLayout.LayoutParams(spec, GridLayout.spec(GridLayout.UNDEFINED, 1, 1f)).apply {
+        // 显式指定行+列，避免 GridLayout 自动流式排布导致的错位
+        fun cellOf(row: Int, col: Int, h: Int): GridLayout.LayoutParams =
+            GridLayout.LayoutParams(
+                GridLayout.spec(row, 1),
+                GridLayout.spec(col, 1, 1f)
+            ).apply {
                 width = cellW
-                height = dp(38)
+                height = dp(h)
             }
 
+        // 星期表头
         arrayOf("一", "二", "三", "四", "五", "六", "日").forEachIndexed { col, l ->
             val tv = TextView(this).apply {
                 text = l
@@ -734,32 +689,28 @@ class MainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
                 setTextColor(Color.parseColor("#A8A8A0"))
             }
-            grid.addView(tv, cell(GridLayout.spec(0, 1)))
+            grid.addView(tv, cellOf(0, col, 24))
         }
 
         val first = (monthCal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+        // 周一为第一列：周一→0 … 周日→6
         val offset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7
         val days = first.getActualMaximum(Calendar.DAY_OF_MONTH)
         val all = Store.todos(this)
-        var row = 1
-        var col = offset
         for (d in 1..days) {
+            val pos = offset + d - 1
+            val col = pos % 7
+            val row = 1 + pos / 7
             val dayCal = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, d) }
-            val hasTodo = all.any { sameDay(it.end, dayCal) }
+            val dayTodos = all.filter { sameDay(it.end, dayCal) }
+            val hasTodo = dayTodos.isNotEmpty()
             val isToday = sameDay(System.currentTimeMillis(), dayCal)
             val isSelected = sameDay(selectedDay.timeInMillis, dayCal)
-            val tv = TextView(this).apply {
-                text = d.toString()
-                textSize = 14f
-                gravity = Gravity.CENTER
-                setTextColor(
-                    when {
-                        isSelected -> Color.WHITE
-                        hasTodo -> Color.parseColor("#E8833A")
-                        else -> Color.parseColor("#1C1C1A")
-                    }
-                )
-                setTypeface(typeface, if (hasTodo || isSelected) Typeface.BOLD else Typeface.NORMAL)
+
+            val cellBox = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(1), dp(2), dp(1), dp(1))
                 if (isSelected || isToday) {
                     background = GradientDrawable().apply {
                         cornerRadius = dp(10).toFloat()
@@ -769,15 +720,62 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
                 }
+                addView(
+                    TextView(this@MainActivity).apply {
+                        text = d.toString()
+                        textSize = 13f
+                        gravity = Gravity.CENTER
+                        setTextColor(
+                            when {
+                                isSelected -> Color.WHITE
+                                hasTodo -> Color.parseColor("#D64545") // 有截止待办：标红
+                                else -> Color.parseColor("#1C1C1A")
+                            }
+                        )
+                        setTypeface(typeface, if (hasTodo || isSelected) Typeface.BOLD else Typeface.NORMAL)
+                    },
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, dp(17)
+                    )
+                )
+                dayTodos.take(2).forEach { t ->
+                    addView(
+                        TextView(this@MainActivity).apply {
+                            text = t.title.take(4)
+                            textSize = 9f
+                            gravity = Gravity.CENTER
+                            maxLines = 1
+                            setTextColor(
+                                if (isSelected) Color.WHITE else Color.parseColor("#D64545")
+                            )
+                        },
+                        LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                    )
+                }
+                if (dayTodos.size > 2) {
+                    addView(
+                        TextView(this@MainActivity).apply {
+                            text = "+${dayTodos.size - 2}"
+                            textSize = 8f
+                            gravity = Gravity.CENTER
+                            setTextColor(
+                                if (isSelected) Color.WHITE else Color.parseColor("#A8A8A0")
+                            )
+                        },
+                        LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                        )
+                    )
+                }
                 setOnClickListener {
                     selectedDay = (dayCal.clone() as Calendar)
                     calShowAll = false
                     buildCalendar()
                 }
             }
-            grid.addView(tv, cell(GridLayout.spec(row, 1)))
-            col++
-            if (col == 7) { col = 0; row++ }
+            grid.addView(cellBox, cellOf(row, col, 56))
         }
         renderCalList()
     }

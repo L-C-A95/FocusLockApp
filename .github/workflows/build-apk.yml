@@ -50,9 +50,9 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3
-          name: 锁屏自习 v1.3
-          body: "新增：新建待办全新改版（日期+时间选择器）、日历近期截止常显、功能开关（六项可自由开关）、强制规划升级（22:00 查明天、0:00–5:00 查当天）。APK 文件名自带版本号，下载不再覆盖旧文件。"
+          tag_name: v1.4
+          name: 锁屏自习 v1.4
+          body: "优化：日历格子内直接显示待办简称（截止标红）、修复周日列错位、新建待办弹窗全面美化、功能开关移入独立的「设置」页。"
           files: FocusLock-v*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

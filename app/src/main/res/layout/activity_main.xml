@@ -267,7 +267,20 @@
                 android:orientation="vertical" />
         </LinearLayout>
 
-        <!-- 页3：权限 -->
+        <!-- 页3：设置（功能开关） -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:id="@+id/switchBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp" />
+        </ScrollView>
+
+        <!-- 页4：权限 -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -358,7 +371,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="当日截止的待办（点按勾选，长按删除）"
+                    android:text="近期截止 · 点日期查看某天（点按勾选，长按删除）"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
                     android:layout_marginTop="12dp" />
@@ -390,6 +403,12 @@
             android:layout_height="match_parent"
             android:background="@null"
             android:text="白名单" />
+        <Button
+            android:id="@+id/tabSet"
+            android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:background="@null"
+            android:text="设置" />
         <Button
             android:id="@+id/tabPerm"
             android:layout_width="0dp" android:layout_weight="1"
