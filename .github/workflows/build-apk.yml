@@ -35,18 +35,24 @@ jobs:
           tag_name: debug-logs
           files: build.log
 
+      - name: Package versioned APK
+        run: |
+          VERSION=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts)
+          cp app/build/outputs/apk/debug/app-debug.apk "FocusLock-v${VERSION}.apk"
+          echo "APK 名称: FocusLock-v${VERSION}.apk"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: FocusLock-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: FocusLock-v*.apk
 
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.3
           name: 锁屏自习 v1.3
-          body: "新增：新建待办全新改版（日期+时间选择器）、日历近期截止常显、功能开关（六项可自由开关）、强制规划升级（22:00 查明天、0:00–5:00 查当天）。"
-          files: app/build/outputs/apk/debug/app-debug.apk
+          body: "新增：新建待办全新改版（日期+时间选择器）、日历近期截止常显、功能开关（六项可自由开关）、强制规划升级（22:00 查明天、0:00–5:00 查当天）。APK 文件名自带版本号，下载不再覆盖旧文件。"
+          files: FocusLock-v*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
