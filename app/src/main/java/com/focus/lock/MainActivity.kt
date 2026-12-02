@@ -485,7 +485,7 @@ class MainActivity : AppCompatActivity() {
         box.addView(sectionTitle("功能开关"))
         switchRow(box, "到点自动锁机", "autoLock", "待办开始时间一到，自动进入全屏锁机")
         switchRow(box, "音乐类退后台即关", "killMusic", "锁机期间音乐/听书类应用退到后台立即关闭")
-        switchRow(box, "时段禁用", "timeRules", "禁用时段内打开应用会被强制退出并清理后台")
+        switchRow(box, "时段禁用", "timeRules", "开关下方就是规则列表：选 App 和禁用时段")
         switchRow(box, "强制规划", "planning", "每晚 22:00 查明天的计划，0:00–5:00 查当天的计划")
         switchRow(box, "截止提醒", "remind", "截止日期前 5 天上午 9:00 推送提醒")
         switchRow(box, "逃生口（提前结束锁机）", "escape", "关闭后锁机期间无法提前结束，只能等倒计时走完")
@@ -585,32 +585,39 @@ class MainActivity : AppCompatActivity() {
             .setTitle("选择要限时禁用的应用")
             .setItems(names) { _, w ->
                 val (label, pkg) = apps[w]
-                var startMin = 22 * 60
-                TimePickerDialog(this, { _, h, m ->
-                    startMin = h * 60 + m
-                    TimePickerDialog(this, { _, h2, m2 ->
-                        val endMin = h2 * 60 + m2
-                        if (endMin == startMin) {
-                            toast("起止时间相同")
-                            return@TimePickerDialog
-                        }
-                        Store.addRule(this, pkg, label, startMin, endMin)
-                        renderRules()
-                        toast("已设置：每天 ${fmtMin(startMin)}–${fmtMin(endMin)} 禁用「$label」")
-                    }, 23, 0, true).show()
-                }, 22, 0, true).show()
+                pickRuleTimes(label) { s, e ->
+                    Store.addRule(this, pkg, label, s, e)
+                    renderRules()
+                    toast("已设置：每天 ${fmtMin(s)}–${fmtMin(e)} 禁用「$label」")
+                }
             }
             .show()
     }
 
+    /** 连续两个时间选择器：先开始、后结束，支持跨零点 */
+    private fun pickRuleTimes(label: String, done: (Int, Int) -> Unit) {
+        var startMin = 22 * 60
+        TimePickerDialog(this, { _, h, m ->
+            startMin = h * 60 + m
+            TimePickerDialog(this, { _, h2, m2 ->
+                val endMin = h2 * 60 + m2
+                if (endMin == startMin) {
+                    toast("起止时间相同")
+                    return@TimePickerDialog
+                }
+                done(startMin, endMin)
+            }, 23, 0, true).show()
+        }, 22, 0, true).show()
+    }
+
     private fun renderRules() {
-        val box = findViewById<LinearLayout>(R.id.ruleBox)
+        val box = findViewById<LinearLayout>(R.id.ruleBox) ?: return
         box.removeAllViews()
         val rules = Store.rules(this)
         if (rules.isEmpty()) {
             box.addView(
                 TextView(this).apply {
-                    text = "还没有规则。点上方「＋ 添加」选应用和时间，例如：每天 22:00–23:00 禁用抖音。"
+                    text = "还没有规则。点右上「＋ 添加」选应用和时间，例如：每天 22:00–23:00 禁用抖音。"
                     textSize = 12f
                     setTextColor(Color.parseColor("#A8A8A0"))
                     setPadding(dp(4), dp(4), dp(4), dp(8))
@@ -618,41 +625,68 @@ class MainActivity : AppCompatActivity() {
             )
             return
         }
+        val swOn = Store.switch(this, "timeRules")
         rules.forEach { r ->
-            val active = Store.ruleActiveNow(r) && Store.switch(this, "timeRules")
-            val tv = TextView(this).apply {
-                text = "${r.appLabel}\n每天 ${fmtMin(r.startMin)}–${fmtMin(r.endMin)} 禁用" +
-                    when {
-                        !Store.switch(this@MainActivity, "timeRules") -> " · 功能已关闭"
-                        active -> " · 禁用中"
-                        else -> ""
-                    }
-                textSize = 14f
-                setTextColor(Color.parseColor("#1C1C1A"))
+            val active = Store.ruleActiveNow(r) && swOn
+            val status = when {
+                !swOn -> "功能已关闭 · 打开上方开关才生效"
+                active -> "禁用中 · ${fmtMin(r.endMin)} 解除"
+                else -> "等待生效 · ${fmtMin(r.startMin)} 开始禁用"
+            }
+            val statusColor = when {
+                !swOn -> "#A8A8A0"
+                active -> "#D64545"
+                else -> "#6E6E68"
+            }
+            val boxCard = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 setPadding(dp(14), dp(10), dp(14), dp(10))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(12).toFloat()
                     setColor(Color.WHITE)
                 }
-            }
-            tv.setOnLongClickListener {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("删除规则")
-                    .setMessage("不再限制「${r.appLabel}」？")
-                    .setPositiveButton("删除") { _, _ ->
-                        Store.removeRule(this@MainActivity, r.id)
-                        renderRules()
+                addView(
+                    TextView(this@MainActivity).apply {
+                        text = "「${r.appLabel}」每天 ${fmtMin(r.startMin)}–${fmtMin(r.endMin)} 禁用"
+                        textSize = 14f
+                        setTextColor(Color.parseColor("#1C1C1A"))
+                        setTypeface(typeface, Typeface.BOLD)
                     }
-                    .setNegativeButton("取消", null)
-                    .show()
-                true
+                )
+                addView(
+                    TextView(this@MainActivity).apply {
+                        text = status
+                        textSize = 12f
+                        setTextColor(Color.parseColor(statusColor))
+                        setPadding(0, dp(3), 0, 0)
+                    }
+                )
+                setOnClickListener {
+                    pickRuleTimes(r.appLabel) { s, e ->
+                        Store.updateRule(this@MainActivity, r.id, s, e)
+                        renderRules()
+                        toast("已更新：每天 ${fmtMin(s)}–${fmtMin(e)}")
+                    }
+                }
+                setOnLongClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle("删除规则")
+                        .setMessage("不再限制「${r.appLabel}」？")
+                        .setPositiveButton("删除") { _, _ ->
+                            Store.removeRule(this@MainActivity, r.id)
+                            renderRules()
+                        }
+                        .setNegativeButton("取消", null)
+                        .show()
+                    true
+                }
             }
             val lp = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
             lp.setMargins(0, dp(6), 0, 0)
-            box.addView(tv, lp)
+            box.addView(boxCard, lp)
         }
     }
 

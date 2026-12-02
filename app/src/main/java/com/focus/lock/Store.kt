@@ -276,6 +276,15 @@ object Store {
         saveRules(c, rules(c).filter { it.id != id })
     }
 
+    fun updateRule(c: Context, id: Long, startMin: Int, endMin: Int) {
+        saveRules(
+            c,
+            rules(c).map {
+                if (it.id == id) it.copy(startMin = startMin, endMin = endMin) else it
+            }
+        )
+    }
+
     fun ruleFor(c: Context, pkg: String): TimeRule? =
         rules(c).find { it.pkg == pkg }
 
