@@ -814,7 +814,7 @@ class MainActivity : AppCompatActivity() {
                     setColor(Color.parseColor("#E4EFEA"))
                 }
             }
-            val barW = if (maxApp == 0) dp(4)
+            val barW = if (maxApp == 0L) dp(4)
             else maxOf(dp(4), (resources.displayMetrics.widthPixels - dp(64)) * a.minutes.toInt() / maxApp.toInt())
             track.addView(
                 View(this).apply {
