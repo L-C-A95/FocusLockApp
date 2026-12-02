@@ -162,10 +162,44 @@ class MainActivity : AppCompatActivity() {
             hint = "锁机分钟数（1–600）"
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
         }
+        // 快捷预设 chips
+        val chips = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        listOf(30, 60, 120).forEach { m ->
+            chips.addView(
+                TextView(this).apply {
+                    text = "${m} 分钟"
+                    textSize = 13f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#2C5F4F"))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(20).toFloat()
+                        setColor(Color.parseColor("#E4EFEA"))
+                    }
+                    setPadding(dp(14), dp(6), dp(14), dp(6))
+                    setOnClickListener {
+                        et.setText(m.toString())
+                        et.setSelection(et.text.length)
+                    }
+                },
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { setMargins(0, 0, dp(8), 0) }
+            )
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(8), dp(22), 0)
+        }
+        box.addView(et)
+        box.addView(chips)
         AlertDialog.Builder(this)
             .setTitle("自定义锁机时长")
-            .setMessage("输入分钟后手机立即进入锁机，期间非白名单应用不可用。")
-            .setView(et)
+            .setMessage("别跟自己讨价还价。选一个时长，时间没到手机就锁着——想自律但管不住自己，这正是规矩存在的意义。")
+            .setView(box)
             .setPositiveButton("开始锁机") { _, _ ->
                 val m = et.text.toString().toIntOrNull() ?: 0
                 if (m !in 1..600) {
@@ -285,58 +319,52 @@ class MainActivity : AppCompatActivity() {
         key: String,
         desc: String
     ) {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(Color.WHITE)
+        val on = Store.switch(this, key)
+        val card = spinedCard(if (on) "#2C5F4F" else "#D8D6CE") { inner ->
+            inner.addView(
+                TextView(this@MainActivity).apply {
+                    text = icon
+                    textSize = 18f
+                    setPadding(0, 0, dp(10), 0)
+                }
+            )
+            val info = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+            info.addView(
+                TextView(this@MainActivity).apply {
+                    text = name
+                    textSize = 15f
+                    setTextColor(Color.parseColor("#1C1C1A"))
+                    setTypeface(typeface, Typeface.BOLD)
+                }
+            )
+            info.addView(
+                TextView(this@MainActivity).apply {
+                    text = desc
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#A8A8A0"))
+                    setPadding(0, dp(2), 0, 0)
+                }
+            )
+            inner.addView(
+                info,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            val sw = Switch(this@MainActivity)
+            sw.isChecked = on
+            sw.setOnCheckedChangeListener { _, checked ->
+                Store.setSwitch(this@MainActivity, key, checked)
+                if (key == "planning" && !checked) Store.setPlanningLock(this@MainActivity, false)
+                toast(if (checked) "「$name」已开启" else "「$name」已关闭")
+                renderFuncs()
             }
+            inner.addView(sw)
         }
-        box.addView(
-            TextView(this).apply {
-                text = icon
-                textSize = 18f
-                setPadding(0, 0, dp(10), 0)
-            }
-        )
-        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        info.addView(
-            TextView(this@MainActivity).apply {
-                text = name
-                textSize = 15f
-                setTextColor(Color.parseColor("#1C1C1A"))
-                setTypeface(typeface, Typeface.BOLD)
-            }
-        )
-        info.addView(
-            TextView(this@MainActivity).apply {
-                text = desc
-                textSize = 12f
-                setTextColor(Color.parseColor("#A8A8A0"))
-                setPadding(0, dp(2), 0, 0)
-            }
-        )
-        box.addView(
-            info,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        val sw = Switch(this)
-        sw.isChecked = Store.switch(this, key)
-        sw.setOnCheckedChangeListener { _, on ->
-            Store.setSwitch(this@MainActivity, key, on)
-            if (key == "planning" && !on) Store.setPlanningLock(this@MainActivity, false)
-            toast(if (on) "「$name」已开启" else "「$name」已关闭")
-            renderFuncs()
-        }
-        box.addView(sw)
         val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         lp.setMargins(0, dp(6), 0, 0)
-        parent.addView(box, lp)
+        parent.addView(card, lp)
     }
 
     private fun customCard(
@@ -346,58 +374,51 @@ class MainActivity : AppCompatActivity() {
         desc: String,
         onClick: () -> Unit
     ) {
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor(Color.WHITE)
-            }
-            setOnClickListener { onClick() }
+        val card = spinedCard("#E8833A") { inner ->
+            inner.addView(
+                TextView(this@MainActivity).apply {
+                    text = icon
+                    textSize = 18f
+                    setPadding(0, 0, dp(10), 0)
+                }
+            )
+            val info = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
+            info.addView(
+                TextView(this@MainActivity).apply {
+                    text = name
+                    textSize = 15f
+                    setTextColor(Color.parseColor("#1C1C1A"))
+                    setTypeface(typeface, Typeface.BOLD)
+                }
+            )
+            info.addView(
+                TextView(this@MainActivity).apply {
+                    text = desc
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#6E6E68"))
+                    setPadding(0, dp(2), 0, 0)
+                }
+            )
+            inner.addView(
+                info,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            inner.addView(
+                TextView(this@MainActivity).apply {
+                    text = "›"
+                    textSize = 18f
+                    setTextColor(Color.parseColor("#C4C4BC"))
+                    setPadding(dp(6), 0, 0, 0)
+                }
+            )
+            inner.setOnClickListener { onClick() }
         }
-        box.addView(
-            TextView(this).apply {
-                text = icon
-                textSize = 18f
-                setPadding(0, 0, dp(10), 0)
-            }
-        )
-        val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        info.addView(
-            TextView(this@MainActivity).apply {
-                text = name
-                textSize = 15f
-                setTextColor(Color.parseColor("#1C1C1A"))
-                setTypeface(typeface, Typeface.BOLD)
-            }
-        )
-        info.addView(
-            TextView(this@MainActivity).apply {
-                text = desc
-                textSize = 12f
-                setTextColor(Color.parseColor("#6E6E68"))
-                setPadding(0, dp(2), 0, 0)
-            }
-        )
-        box.addView(
-            info,
-            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        box.addView(
-            TextView(this).apply {
-                text = "›"
-                textSize = 18f
-                setTextColor(Color.parseColor("#C4C4BC"))
-                setPadding(dp(6), 0, 0, 0)
-            }
-        )
         val lp = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
         lp.setMargins(0, dp(6), 0, 0)
-        parent.addView(box, lp)
+        parent.addView(card, lp)
     }
 
     // ---------- 白名单弹窗 ----------
@@ -475,10 +496,7 @@ class MainActivity : AppCompatActivity() {
                 val card = LinearLayout(this@MainActivity).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(14), dp(10), dp(14), dp(10))
-                    background = GradientDrawable().apply {
-                        cornerRadius = dp(12).toFloat()
-                        setColor(Color.WHITE)
-                    }
+                    background = cardBg()
                     addView(
                         TextView(this@MainActivity).apply {
                             text = "「${r.appLabel}」每天 ${fmtMin(r.startMin)}–${fmtMin(r.endMin)} 禁用"
@@ -696,10 +714,7 @@ class MainActivity : AppCompatActivity() {
                 LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(dp(16), dp(14), dp(16), dp(14))
-                    background = GradientDrawable().apply {
-                        cornerRadius = dp(14).toFloat()
-                        setColor(Color.WHITE)
-                    }
+                    background = cardBg()
                     addView(
                         TextView(this@MainActivity).apply {
                             text = "统计屏幕和软件使用时长，需要「使用情况访问」权限"
@@ -732,10 +747,7 @@ class MainActivity : AppCompatActivity() {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(16), dp(14), dp(16), dp(14))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(14).toFloat()
-                    setColor(Color.WHITE)
-                }
+                background = cardBg()
                 addView(
                     TextView(this@MainActivity).apply {
                         text = fmtDur(totalMin)
@@ -945,10 +957,10 @@ class MainActivity : AppCompatActivity() {
                 am.requestPinAppWidget(provider, null, null)
                 toast("在弹窗里确认即可添加到桌面")
             } else {
-                toast("此系统不支持一键添加，请长按桌面 → 小组件 → 锁屏自习")
+                toast("此系统不支持一键添加，请长按桌面 → 小组件 → 强制自律")
             }
         } catch (_: Exception) {
-            toast("添加失败，请长按桌面 → 小组件 → 锁屏自习")
+            toast("添加失败，请长按桌面 → 小组件 → 强制自律")
         }
     }
 
@@ -1119,10 +1131,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(Color.WHITE)
-            }
+            background = cardBg()
         }
         val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         info.addView(
@@ -1217,6 +1226,36 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
+
+    // ---------- 自有风格卡片：白色圆角 + 浅描边 ----------
+    private fun cardBg(): GradientDrawable = GradientDrawable().apply {
+        cornerRadius = dp(16).toFloat()
+        setColor(Color.WHITE)
+        setStroke(dp(1), Color.parseColor("#E7E5DE"))
+    }
+
+    /** 铁面风卡片：左侧 4dp 色条 + 白卡内容 */
+    private fun spinedCard(spineColor: String, build: (LinearLayout) -> Unit): LinearLayout {
+        val outer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = cardBg()
+        }
+        outer.addView(
+            View(this).apply { setBackgroundColor(Color.parseColor(spineColor)) },
+            LinearLayout.LayoutParams(dp(4), ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        build(inner)
+        outer.addView(
+            inner,
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+        )
+        return outer
+    }
 
     private fun fmt(ms: Long): String =
         SimpleDateFormat("M月d日 HH:mm", Locale.CHINA).format(Date(ms))
@@ -1430,10 +1469,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 14f
                 setTextColor(Color.parseColor("#1C1C1A"))
                 setPadding(dp(14), dp(10), dp(14), dp(10))
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(12).toFloat()
-                    setColor(Color.WHITE)
-                }
+                background = cardBg()
                 setOnClickListener {
                     Store.setDone(this@MainActivity, t.id, !t.done)
                     refresh()

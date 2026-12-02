@@ -22,36 +22,55 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <!-- 锁屏自习 hero（仅功能区出现） -->
+                <!-- 强制自律 hero（仅功能区出现） -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:background="@drawable/hero_bg"
-                    android:paddingStart="18dp" android:paddingEnd="18dp"
-                    android:paddingTop="18dp" android:paddingBottom="16dp">
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="锁屏自习"
-                        android:textSize="21sp"
-                        android:textStyle="bold"
-                        android:textColor="#FFFFFF" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="到点自动锁机 · 非白名单一律冻结"
-                        android:textSize="12sp"
-                        android:textColor="#B3FFFFFF"
-                        android:layout_marginTop="2dp" />
+                    android:paddingStart="20dp" android:paddingEnd="20dp"
+                    android:paddingTop="20dp" android:paddingBottom="18dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="horizontal"
-                        android:layout_marginTop="14dp">
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:text="强制自律"
+                            android:textSize="24sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFFFFF"
+                            android:letterSpacing="0.06" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/tag_pill_dark"
+                            android:paddingStart="10dp" android:paddingEnd="10dp"
+                            android:paddingTop="4dp" android:paddingBottom="4dp"
+                            android:text="规矩不商量"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:textColor="#FFD9A6" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="想自律，但管不住自己？让规矩替你管。"
+                        android:textSize="12sp"
+                        android:textColor="#B3FFFFFF"
+                        android:layout_marginTop="3dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="16dp">
 
                         <LinearLayout
                             android:layout_width="0dp" android:layout_weight="1"
@@ -63,7 +82,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 分"
-                                android:textSize="18sp"
+                                android:textSize="19sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFFFFF" />
 
@@ -75,6 +94,13 @@
                                 android:textColor="#99FFFFFF" />
                         </LinearLayout>
 
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="#33FFFFFF"
+                            android:layout_marginStart="14dp"
+                            android:layout_marginEnd="14dp" />
+
                         <LinearLayout
                             android:layout_width="0dp" android:layout_weight="1"
                             android:layout_height="wrap_content"
@@ -85,7 +111,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 次"
-                                android:textSize="18sp"
+                                android:textSize="19sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFFFFF" />
 
@@ -97,6 +123,13 @@
                                 android:textColor="#99FFFFFF" />
                         </LinearLayout>
 
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="#33FFFFFF"
+                            android:layout_marginStart="14dp"
+                            android:layout_marginEnd="14dp" />
+
                         <LinearLayout
                             android:layout_width="0dp" android:layout_weight="1"
                             android:layout_height="wrap_content"
@@ -107,7 +140,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="0 分"
-                                android:textSize="18sp"
+                                android:textSize="19sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFD9A6" />
 
@@ -190,6 +223,18 @@
                         android:textSize="17sp" android:textStyle="bold"
                         android:textColor="@color/ink" />
 
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/tag_green"
+                        android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:paddingTop="3dp" android:paddingBottom="3dp"
+                        android:layout_marginEnd="8dp"
+                        android:text="常驻"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/primary" />
+
                     <Button
                         android:id="@+id/btnAddTodo"
                         android:layout_width="wrap_content"
@@ -229,18 +274,36 @@
                     android:orientation="vertical" />
 
                 <!-- 即用功能（绑定待办，打开即用） -->
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="即用功能 · 和待办绑定，打开就生效"
-                    android:textSize="17sp" android:textStyle="bold"
-                    android:textColor="@color/ink"
-                    android:layout_marginTop="20dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="20dp">
+
+                    <TextView
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="即用功能"
+                        android:textSize="17sp" android:textStyle="bold"
+                        android:textColor="@color/ink" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/tag_green"
+                        android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:paddingTop="3dp" android:paddingBottom="3dp"
+                        android:text="打开即用"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/primary" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="这些功能不需要配置，右侧开关直接控制"
+                    android:text="绑定待办 · 不需要配置，右侧开关直接控制"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
                     android:paddingBottom="6dp" />
@@ -252,18 +315,36 @@
                     android:orientation="vertical" />
 
                 <!-- 自定义功能（需要用户配置） -->
-                <TextView
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="自定义功能 · 需要你配置一下"
-                    android:textSize="17sp" android:textStyle="bold"
-                    android:textColor="@color/ink"
-                    android:layout_marginTop="20dp" />
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="20dp">
+
+                    <TextView
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="自定义功能"
+                        android:textSize="17sp" android:textStyle="bold"
+                        android:textColor="@color/ink" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/tag_orange"
+                        android:paddingStart="10dp" android:paddingEnd="10dp"
+                        android:paddingTop="3dp" android:paddingBottom="3dp"
+                        android:text="需要配置"
+                        android:textSize="11sp"
+                        android:textStyle="bold"
+                        android:textColor="#C96A25" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="点卡片进入配置；时段禁用需先在「设置」里打开对应开关"
+                    android:text="点卡片进入配置 · 时段禁用需先在「设置」打开开关"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
                     android:paddingBottom="6dp" />
@@ -402,7 +483,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="长按桌面 → 添加小组件「锁屏自习」，锁机按钮在桌面上，不用进 App。下方显示当前的按钮配置。"
+                    android:text="长按桌面 → 小组件 →「强制自律」，或点右侧直接添加到桌面。锁机按钮时长可自由配置。"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
                     android:paddingTop="2dp" android:paddingBottom="4dp" />

@@ -10,7 +10,7 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="锁屏自习 · 点击时长开始锁机"
+        android:text="强制自律 · 点击时长开始锁机"
         android:textSize="13sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF" />

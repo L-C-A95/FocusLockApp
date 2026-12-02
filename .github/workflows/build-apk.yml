@@ -50,9 +50,9 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7
-          name: 锁屏自习 v1.7（改版）
-          body: "信息架构改版：三页布局（功能/统计/设置）。功能页=待办常驻+即用功能（绑定待办开开关即用）+自定义功能（白名单/时段禁用/日历/密码/逃生记录/小组件）；新增数据统计页（每周专注柱状图、连续专注天数、今日屏幕总时长、软件使用排行）；小组件按钮可在 App 内自定义并一键添加到桌面；新增自定义锁机时长；全局视觉统一。"
+          tag_name: v1.8
+          name: 强制自律 v1.8（更名+风格化）
+          body: "App 更名「强制自律」，定位：想自律但管不住自己的人。全新「铁面」视觉风格：卡片左侧色条+描边、分区标签胶囊、hero 品牌区重做（规矩不商量）、自定义锁机加快捷预设与硬核文案。覆盖安装保留全部数据。"
           files: FocusLock-v*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
