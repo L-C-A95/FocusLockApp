@@ -582,13 +582,13 @@ class MainActivity : AppCompatActivity() {
         if (apps.isEmpty()) return
         val names = apps.map { it.first }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("选择要限时禁用的应用")
+            .setTitle("禁用哪个 App？（只禁选中的这一个）")
             .setItems(names) { _, w ->
                 val (label, pkg) = apps[w]
                 pickRuleTimes(label) { s, e ->
                     Store.addRule(this, pkg, label, s, e)
                     renderRules()
-                    toast("已设置：每天 ${fmtMin(s)}–${fmtMin(e)} 禁用「$label」")
+                    toast("已设置：每天 ${fmtMin(s)}–${fmtMin(e)} 禁用「$label」，其他 App 不受影响")
                 }
             }
             .show()

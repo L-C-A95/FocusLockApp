@@ -281,7 +281,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="禁用时段内打开该 App 会被强制退出。点规则可修改时间，长按删除。"
+                    android:text="只禁用你选中的 App：点「＋ 添加」→ 选应用 → 选时段。禁用时段内打开该 App 会被强制退出，其他 App 不受影响。点规则可修改时间，长按删除。"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
                     android:paddingTop="2dp" android:paddingBottom="6dp" />
