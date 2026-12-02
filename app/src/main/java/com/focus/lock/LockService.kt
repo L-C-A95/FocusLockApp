@@ -147,11 +147,13 @@ class LockService : Service() {
             }
         }
 
-        // 4) 锁机中：前台出现非白名单应用（含桌面）→ 拉回锁屏
+        // 4) 锁机中：前台出现非白名单应用（含桌面）→ 拉回锁屏 + 杀其后台
         if (fg != null && fg != packageName && fg != "com.android.systemui" &&
             fg !in wl && fg !in launcherPkgs
         ) {
             LockActivity.block(this)
+            (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager)
+                .killBackgroundProcesses(fg)
         }
 
         handler.postDelayed(::tick, 1000)

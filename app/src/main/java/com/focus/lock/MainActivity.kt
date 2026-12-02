@@ -152,6 +152,13 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- 立即锁机 ----------
     private fun startLockNow(min: Int) {
+        if (!Settings.canDrawOverlays(this) || !hasUsageAccess()) {
+            Toast.makeText(
+                this,
+                "悬浮窗 / 使用情况访问权限未开，锁机可能被切后台绕过，请先在设置页开启",
+                Toast.LENGTH_LONG
+            ).show()
+        }
         Store.setLock(this, System.currentTimeMillis() + min * 60_000L)
         LockService.start(this)
         LockActivity.block(this)

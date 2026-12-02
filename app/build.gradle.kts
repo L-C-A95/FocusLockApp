@@ -22,8 +22,8 @@ android {
         applicationId = "com.focus.lock"
         minSdk = 27
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     buildTypes {
