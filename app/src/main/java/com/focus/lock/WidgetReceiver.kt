@@ -7,7 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
 
-/** 桌面小组件：一键锁机 25/45/90 分钟 */
+/** 桌面小组件：一键锁机（按钮时长可在 App「设置」里配置） */
 class WidgetReceiver : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
@@ -28,19 +28,24 @@ class WidgetReceiver : AppWidgetProvider() {
         const val ACTION_LOCK = "com.focus.lock.WIDGET_LOCK"
 
         fun pushAll(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            val mins = Store.widgetDurations(context).take(4)
             ids.forEach { id ->
                 val rv = RemoteViews(context.packageName, R.layout.widget_layout)
-                listOf(25 to R.id.btnW25, 45 to R.id.btnW45, 90 to R.id.btnW90).forEach { (m, vid) ->
+                rv.removeAllViews(R.id.widgetBtnRow)
+                mins.forEach { m ->
+                    val btn = RemoteViews(context.packageName, R.layout.item_widget_btn)
+                    btn.setTextViewText(R.id.btnWidgetLabel, "${m}分")
                     val i = Intent(context, WidgetReceiver::class.java)
                         .setAction(ACTION_LOCK)
                         .putExtra("minutes", m)
-                    rv.setOnClickPendingIntent(
-                        vid,
+                    btn.setOnClickPendingIntent(
+                        R.id.btnWidgetLabel,
                         PendingIntent.getBroadcast(
                             context, m, i,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                         )
                     )
+                    rv.addView(R.id.widgetBtnRow, btn)
                 }
                 manager.updateAppWidget(id, rv)
             }

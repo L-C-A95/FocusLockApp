@@ -421,4 +421,116 @@ object Store {
         escapes(c).take(49).forEach { arr.put(escapeJson(it)) }
         pref(c).edit().putString("escapes", arr.toString()).apply()
     }
+
+    // ---------- 小组件配置 ----------
+    fun widgetDurations(c: Context): List<Int> {
+        val s = pref(c).getString("widget_mins", null) ?: return listOf(25, 45, 90)
+        val list = s.split(",").mapNotNull { it.trim().toIntOrNull() }
+            .filter { it in 1..600 }.distinct()
+        return list.ifEmpty { listOf(25, 45, 90) }
+    }
+
+    fun setWidgetDurations(c: Context, mins: List<Int>) {
+        pref(c).edit().putString("widget_mins", mins.joinToString(",")).apply()
+    }
+
+    // ---------- 专注统计扩展 ----------
+    private fun dayStartMs(c: Context, offsetDays: Int, base: Long = System.currentTimeMillis()): Long {
+        val cal = Calendar.getInstance()
+        cal.timeInMillis = base
+        cal.add(Calendar.DAY_OF_YEAR, offsetDays)
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
+    }
+
+    /** 最近 7 天专注分钟数，index 0 = 6 天前，index 6 = 今天 */
+    fun weeklyBars(c: Context): List<Int> {
+        val arr = JSONArray(pref(c).getString("sessions", "[]") ?: "[]")
+        val res = IntArray(7)
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            val end = o.getLong("end")
+            val m = o.getInt("min")
+            for (k in 0..6) {
+                val d0 = dayStartMs(c, k - 6)
+                if (end >= d0 && end < d0 + 86_400_000L) {
+                    res[k] += m
+                    break
+                }
+            }
+        }
+        return res.toList()
+    }
+
+    /** 连续专注天数（今天有记录从今天数，否则从昨天数） */
+    fun streak(c: Context): Int {
+        val arr = JSONArray(pref(c).getString("sessions", "[]") ?: "[]")
+        val days = HashSet<Long>()
+        for (i in 0 until arr.length()) {
+            days.add(dayStartMs(c, 0, arr.getJSONObject(i).getLong("end")))
+        }
+        val today = dayStartMs(c, 0)
+        var offset = when {
+            days.contains(today) -> 0
+            days.contains(today - 86_400_000L) -> 1
+            else -> return 0
+        }
+        var s = 0
+        while (days.contains(dayStartMs(c, 0, System.currentTimeMillis() - offset * 86_400_000L))) {
+            s++
+            offset++
+        }
+        return s
+    }
+
+    // ---------- 屏幕使用统计（需"使用情况访问"权限） ----------
+    data class AppUsage(val label: String, val pkg: String, val minutes: Long)
+
+    /** 返回 (今日屏幕前台总分钟数, 各 App 使用分钟数 Top10) */
+    fun todayScreen(c: Context): Pair<Long, List<AppUsage>> {
+        return try {
+            val usm = c.getSystemService(Context.USAGE_STATS_SERVICE)
+                as android.app.usage.UsageStatsManager
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }
+            val now = System.currentTimeMillis()
+            val stats = usm.queryUsageStats(
+                android.app.usage.UsageStatsManager.INTERVAL_DAILY,
+                cal.timeInMillis, now
+            ) ?: return 0L to emptyList()
+            val map = HashMap<String, Long>()
+            var total = 0L
+            for (s in stats) {
+                val t = s.totalTimeInForeground
+                if (t > 0) {
+                    map[s.packageName] = (map[s.packageName] ?: 0L) + t
+                    total += t
+                }
+            }
+            val pm = c.packageManager
+            val list = map.entries
+                .filter { it.key != c.packageName }
+                .sortedByDescending { it.value }
+                .take(10)
+                .map {
+                    AppUsage(
+                        try {
+                            pm.getApplicationLabel(pm.getApplicationInfo(it.key, 0)).toString()
+                        } catch (_: Exception) {
+                            it.key
+                        },
+                        it.key, it.value / 60000L
+                    )
+                }
+                .filter { it.minutes > 0 }
+            total / 60000L to list
+        } catch (_: Exception) {
+            0L to emptyList()
+        }
+    }
 }

@@ -5,238 +5,13 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
-    <!-- 顶部数据卡 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/hero_bg"
-        android:layout_margin="12dp"
-        android:paddingStart="18dp" android:paddingEnd="18dp"
-        android:paddingTop="16dp" android:paddingBottom="16dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="锁屏自习"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="到点自动锁机 · 非白名单一律冻结"
-            android:textSize="12sp"
-            android:textColor="#B3FFFFFF"
-            android:layout_marginTop="2dp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="14dp">
-
-            <LinearLayout
-                android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/statToday"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 分"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="今日专注"
-                    android:textSize="11sp"
-                    android:textColor="#99FFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/statCnt"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 次"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFFFFF" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="今日锁机"
-                    android:textSize="11sp"
-                    android:textColor="#99FFFFFF" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/statWeek"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 分"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:textColor="#FFD9A6" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="本周专注"
-                    android:textSize="11sp"
-                    android:textColor="#99FFFFFF" />
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
-
-    <!-- 快捷锁机 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="12dp" android:paddingEnd="12dp">
-
-        <Button
-            android:id="@+id/btnLock25"
-            android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/btn_primary"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:text="锁 25 分钟" />
-        <Button
-            android:id="@+id/btnLock45"
-            android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/btn_primary"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:text="45" />
-        <Button
-            android:id="@+id/btnLock90"
-            android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="48dp"
-            android:background="@drawable/btn_primary"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold"
-            android:text="90" />
-    </LinearLayout>
-
     <ViewFlipper
         android:id="@+id/flipper"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- 页1：待办 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="0dp" android:layout_weight="1"
-                    android:layout_height="wrap_content"
-                    android:text="待办 · 到点自动锁机"
-                    android:textSize="17sp" android:textStyle="bold"
-                    android:textColor="@color/ink" />
-
-                <Button
-                    android:id="@+id/btnAddTodo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="40dp"
-                    android:paddingStart="14dp" android:paddingEnd="14dp"
-                    android:background="@drawable/btn_soft"
-                    android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    android:text="＋ 新建" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="点一下勾选完成，长按删除"
-                android:textSize="12sp"
-                android:textColor="@color/ink3"
-                android:paddingBottom="6dp" />
-
-            <TextView
-                android:id="@+id/todoEmpty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="还没有待办\n\n新建一个，到开始时间手机会自动锁机"
-                android:textSize="14sp"
-                android:textColor="@color/ink3"
-                android:gravity="center"
-                android:paddingTop="48dp"
-                android:visibility="gone" />
-
-            <ListView
-                android:id="@+id/todoList"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:divider="@null"
-                android:scrollbars="none" />
-        </LinearLayout>
-
-        <!-- 页2：白名单 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="白名单"
-                android:textSize="17sp" android:textStyle="bold"
-                android:textColor="@color/ink" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="锁机期间只保留这些 App。长按条目可标记为音乐类（退后台立即关闭）。"
-                android:textSize="12sp"
-                android:textColor="@color/ink3"
-                android:paddingBottom="6dp" />
-
-            <ListView
-                android:id="@+id/appList"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:divider="@null"
-                android:scrollbars="none" />
-        </LinearLayout>
-
-        <!-- 页3：设置（功能开关 + 时段禁用规则） -->
+        <!-- 页1：功能区 -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -246,6 +21,341 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp">
+
+                <!-- 锁屏自习 hero（仅功能区出现） -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/hero_bg"
+                    android:paddingStart="18dp" android:paddingEnd="18dp"
+                    android:paddingTop="18dp" android:paddingBottom="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="锁屏自习"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:textColor="#FFFFFF" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="到点自动锁机 · 非白名单一律冻结"
+                        android:textSize="12sp"
+                        android:textColor="#B3FFFFFF"
+                        android:layout_marginTop="2dp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:layout_marginTop="14dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/statToday"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 分"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:textColor="#FFFFFF" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="今日专注"
+                                android:textSize="11sp"
+                                android:textColor="#99FFFFFF" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/statCnt"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 次"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:textColor="#FFFFFF" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="今日锁机"
+                                android:textSize="11sp"
+                                android:textColor="#99FFFFFF" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/statWeek"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 分"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:textColor="#FFD9A6" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="本周专注"
+                                android:textSize="11sp"
+                                android:textColor="#99FFFFFF" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tvStreak"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="🔥 连续专注 0 天"
+                        android:textSize="12sp"
+                        android:textColor="#FFD9A6"
+                        android:layout_marginTop="10dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- 快捷锁机 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="14dp">
+
+                    <Button
+                        android:id="@+id/btnLock25"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="5dp"
+                        android:background="@drawable/btn_primary"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:text="25分" />
+                    <Button
+                        android:id="@+id/btnLock45"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="5dp"
+                        android:background="@drawable/btn_primary"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:text="45分" />
+                    <Button
+                        android:id="@+id/btnLock90"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:layout_marginEnd="5dp"
+                        android:background="@drawable/btn_primary"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:text="90分" />
+                    <Button
+                        android:id="@+id/btnLockCustom"
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="46dp"
+                        android:background="@drawable/btn_soft"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold"
+                        android:text="自定义" />
+                </LinearLayout>
+
+                <!-- 待办（常驻） -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="20dp">
+
+                    <TextView
+                        android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:text="待办"
+                        android:textSize="17sp" android:textStyle="bold"
+                        android:textColor="@color/ink" />
+
+                    <Button
+                        android:id="@+id/btnAddTodo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:background="@drawable/btn_soft"
+                        android:textColor="@color/primary"
+                        android:textStyle="bold"
+                        android:text="＋ 新建" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="到开始时间自动锁机 · 点一下勾选完成，长按删除"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:paddingBottom="6dp" />
+
+                <TextView
+                    android:id="@+id/todoEmpty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="还没有待办\n\n新建一个，到开始时间手机会自动锁机"
+                    android:textSize="14sp"
+                    android:textColor="@color/ink3"
+                    android:gravity="center"
+                    android:paddingTop="32dp"
+                    android:paddingBottom="32dp"
+                    android:background="@drawable/card_bg"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/todoBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <!-- 即用功能（绑定待办，打开即用） -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="即用功能 · 和待办绑定，打开就生效"
+                    android:textSize="17sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:layout_marginTop="20dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="这些功能不需要配置，右侧开关直接控制"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:paddingBottom="6dp" />
+
+                <LinearLayout
+                    android:id="@+id/funcQuick"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <!-- 自定义功能（需要用户配置） -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="自定义功能 · 需要你配置一下"
+                    android:textSize="17sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:layout_marginTop="20dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="点卡片进入配置；时段禁用需先在「设置」里打开对应开关"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:paddingBottom="6dp" />
+
+                <LinearLayout
+                    android:id="@+id/funcCustom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- 页2：数据统计 -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="数据统计"
+                    android:textSize="20sp" android:textStyle="bold"
+                    android:textColor="@color/ink" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="看清时间去哪了：屏幕、软件、专注"
+                    android:textSize="12sp"
+                    android:textColor="@color/ink3"
+                    android:paddingBottom="10dp" />
+
+                <!-- 专注统计 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="专注 · 最近 7 天（分钟）"
+                    android:textSize="16sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:layout_marginTop="4dp" />
+
+                <LinearLayout
+                    android:id="@+id/chartBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:background="@drawable/card_bg"
+                    android:padding="14dp"
+                    android:layout_marginTop="8dp" />
+
+                <!-- 屏幕使用 -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="今日屏幕使用"
+                    android:textSize="16sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:layout_marginTop="18dp" />
+
+                <LinearLayout
+                    android:id="@+id/screenBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- 页3：设置（功能开关 + 小组件 + 权限） -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="设置"
+                    android:textSize="20sp" android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:paddingBottom="6dp" />
 
                 <LinearLayout
                     android:id="@+id/switchBox"
@@ -258,52 +368,50 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginTop="16dp">
+                    android:layout_marginTop="20dp">
 
                     <TextView
                         android:layout_width="0dp" android:layout_weight="1"
                         android:layout_height="wrap_content"
-                        android:text="时段禁用规则"
+                        android:text="桌面小组件"
                         android:textSize="17sp" android:textStyle="bold"
                         android:textColor="@color/ink" />
 
                     <Button
-                        android:id="@+id/btnAddRule"
+                        android:id="@+id/btnWidgetEdit"
                         android:layout_width="wrap_content"
                         android:layout_height="40dp"
                         android:paddingStart="14dp" android:paddingEnd="14dp"
                         android:background="@drawable/btn_soft"
                         android:textColor="@color/primary"
                         android:textStyle="bold"
-                        android:text="＋ 添加" />
+                        android:text="编辑" />
+
+                    <Button
+                        android:id="@+id/btnWidgetPin"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="14dp" android:paddingEnd="14dp"
+                        android:background="@drawable/btn_primary"
+                        android:textColor="#FFFFFF"
+                        android:textStyle="bold"
+                        android:text="添加到桌面" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="只禁用你选中的 App：点「＋ 添加」→ 选应用 → 选时段。禁用时段内打开该 App 会被强制退出，其他 App 不受影响。点规则可修改时间，长按删除。"
+                    android:text="长按桌面 → 添加小组件「锁屏自习」，锁机按钮在桌面上，不用进 App。下方显示当前的按钮配置。"
                     android:textSize="12sp"
                     android:textColor="@color/ink3"
-                    android:paddingTop="2dp" android:paddingBottom="6dp" />
+                    android:paddingTop="2dp" android:paddingBottom="4dp" />
 
                 <LinearLayout
-                    android:id="@+id/ruleBox"
+                    android:id="@+id/widgetBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
-            </LinearLayout>
-        </ScrollView>
-
-        <!-- 页4：权限 -->
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -311,6 +419,7 @@
                     android:text="权限自检"
                     android:textSize="17sp" android:textStyle="bold"
                     android:textColor="@color/ink"
+                    android:layout_marginTop="20dp"
                     android:paddingBottom="4dp" />
 
                 <TextView
@@ -328,7 +437,8 @@
                     android:orientation="vertical" />
             </LinearLayout>
         </ScrollView>
-        <!-- 页4：日历 -->
+
+        <!-- 页4：日历（从功能页进入） -->
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -338,6 +448,15 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:padding="16dp">
+
+                <Button
+                    android:id="@+id/btnCalBack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:text="← 返回功能页"
+                    android:textColor="@color/primary"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -399,6 +518,7 @@
         </ScrollView>
     </ViewFlipper>
 
+    <!-- 底栏：功能 / 统计 / 设置 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
@@ -406,34 +526,22 @@
         android:background="#FFFFFF">
 
         <Button
-            android:id="@+id/tabTodo"
+            android:id="@+id/tabFunc"
             android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="match_parent"
             android:background="@null"
-            android:text="待办" />
+            android:text="功能" />
         <Button
-            android:id="@+id/tabApps"
+            android:id="@+id/tabStats"
             android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="match_parent"
             android:background="@null"
-            android:text="白名单" />
+            android:text="统计" />
         <Button
             android:id="@+id/tabSet"
             android:layout_width="0dp" android:layout_weight="1"
             android:layout_height="match_parent"
             android:background="@null"
             android:text="设置" />
-        <Button
-            android:id="@+id/tabPerm"
-            android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:text="权限" />
-        <Button
-            android:id="@+id/tabCal"
-            android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:text="日历" />
     </LinearLayout>
 </LinearLayout>
