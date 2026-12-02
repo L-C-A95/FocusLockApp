@@ -50,9 +50,9 @@ jobs:
       - name: Publish to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.5
-          name: 锁屏自习 v1.5
-          body: "优化：时段禁用规则移入设置页（开关正下方），每条规则显示当前状态（禁用中/等待生效/功能已关闭），点规则可直接修改时段。"
+          tag_name: v1.6
+          name: 锁屏自习 v1.6（固定签名）
+          body: "重要：改用固定签名密钥。此前各版本签名不一致导致升级必须卸载重装、数据丢失；本版起所有 APK 签名一致，以后更新直接覆盖安装、待办/白名单/统计全部保留。安装本版需要最后一次卸载重装。"
           files: FocusLock-v*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -7,16 +7,32 @@ android {
     namespace = "com.focus.lock"
     compileSdk = 34
 
+    // 固定签名：保证每次构建的 APK 签名一致，覆盖安装不丢数据
+    signingConfigs {
+        create("fixed") {
+            storeFile = file("focuslock.keystore")
+            storePassword = "FocusLock2026Key"
+            keyAlias = "focuslock"
+            keyPassword = "FocusLock2026Key"
+            storeType = "PKCS12"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.focus.lock"
         minSdk = 27
         targetSdk = 34
-        versionCode = 6
-        versionName = "1.5"
+        versionCode = 7
+        versionName = "1.6"
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("fixed")
+            isMinifyEnabled = false
+        }
         release {
+            signingConfig = signingConfigs.getByName("fixed")
             isMinifyEnabled = false
         }
     }
